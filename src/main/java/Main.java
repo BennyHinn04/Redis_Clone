@@ -25,7 +25,7 @@ public class Main {
               new ClientHandler(clientSocket).start();
           }
         } catch(SocketTimeoutException te)  {
-
+          System.out.println(te.getMessage());
         }
          catch (Exception e) {
           System.out.println("IOException: " + e.getMessage());
