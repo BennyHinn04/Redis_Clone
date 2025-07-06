@@ -32,6 +32,7 @@ public class Main {
           BufferedReader bf = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
           OutputStream outputStream = clientSocket.getOutputStream();
           String line = bf.readLine();
+          System.out.println(line);
           line = line.substring(1,line.length()-1);
           System.out.println("|"+line+"|");
           int index = 1;
