@@ -69,10 +69,13 @@ public class Main {
                              "\r\n");
           clientOutput.flush();
         } else if(content.equalsIgnoreCase("set")) {
+          clientInput.readLine();
           String key = clientInput.readLine();
+          clientInput.readLine()
           map.put(key,clientInput.readLine());
           clientOutput.write("+OK\r\n");
         } else if(content.equalsIgnoreCase("get")) {
+          clientInput.readLine();
           String key = clientInput.readLine();
           if(!map.containsKey(key)) {
             clientOutput.write("$-1\r\n");
