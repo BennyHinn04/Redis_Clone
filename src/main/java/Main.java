@@ -32,27 +32,31 @@ public class Main {
           BufferedReader bf = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
           OutputStream outputStream = clientSocket.getOutputStream();
           String line = bf.readLine();
+          //System.out.println(line);
           int index = 1;
           int totalValues = utilclass.parseInt(1,line);
+          //System.out.println(totalValues);
           index+=String.valueOf(totalValues).length();
           index+=5;
           int commandLength = utilclass.parseInt(index,line);
+          //System.out.println(commandLength);
           index+=String.valueOf(commandLength).length();
           index+=4;
           String command = utilclass.parseString(index,line,true);
+          //System.out.println(command);
           index+=commandLength;
-          index+=5;
+          
           for(int i = 2;i<=totalValues;i++) {
-            String curStr = utilclass.parseString(index,line,false);
-            outputStream.write(curStr.getBytes());
-            index+=curStr.length();
             index+=5;
             int number = utilclass.parseInt(index,line);
             index+=String.valueOf(number).length();
+            //System.out.println(number);
+            index+=4;
+            String curStr = utilclass.parseString(index,line,false);
+            //System.out.println(curStr);
+            outputStream.write(curStr.getBytes());
+            index+=number;
           }
-          
-          
-          
         } catch(SocketTimeoutException te)  {
           System.out.println(te.getMessage());
         }
