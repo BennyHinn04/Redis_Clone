@@ -29,8 +29,13 @@ public class Main {
           */
 
           //Echo
-          BufferedReader bf = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-          OutputStream outputStream = clientSocket.getOutputStream();
+          
+          BufferedReader clientInput = new BufferedReader(
+             new InputStreamReader(clientSocket.getInputStream()));
+          BufferedWriter clientOutput = new BufferedWriter(
+            new OutputStreamWriter(clientSocket.getOutputStream())); 
+          String content;
+
           while ((content = clientInput.readLine()) != null) {
             if (content.equalsIgnoreCase("ping")) {
               clientOutput.write("+PONG\r\n");
