@@ -33,7 +33,7 @@ public class Main {
           OutputStream outputStream = clientSocket.getOutputStream();
           String line = bf.readLine();
           line = line.substring(1,line.length()-1);
-          //System.out.println(line);
+          System.out.println("|"+line+"|");
           int index = 1;
           int totalValues = utilclass.parseInt(1,line);
           //System.out.println(totalValues);
