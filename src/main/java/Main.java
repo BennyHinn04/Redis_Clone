@@ -86,7 +86,7 @@ public class Main {
             clientOutput.write("$-1\r\n");
           }
           else {
-            clientOutput.write("$"+map.get(key).length()+map.get(key)+"\r\n");
+            clientOutput.write("$"+map.get(key).length()+"\r\n"+map.get(key)+"\r\n");
           }
           clientOutput.flush();
         }
