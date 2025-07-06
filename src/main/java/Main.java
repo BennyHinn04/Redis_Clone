@@ -85,6 +85,7 @@ public class Main {
           }
           else {
             map.put(key,new String[]{value,"",""});
+            System.out.println("no expiry");
             clientOutput.write("+OK\r\n");
             clientOutput.flush();
           }
