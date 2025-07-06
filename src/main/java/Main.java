@@ -79,7 +79,7 @@ public class Main {
           boolean expirySet = clientInput.readLine()!=null;
           if(expirySet&&clientInput.readLine().equalsIgnoreCase("px")) {
             clientInput.readLine();
-            map.put(key,new String[]{value,String.valueOf(curTime),clientInput.readLine()})
+            map.put(key,new String[]{value,String.valueOf(curTime),clientInput.readLine()});
           }
           else {
             map.put(key,new String[]{value,"",""});
@@ -97,14 +97,14 @@ public class Main {
           else {
             String[] valueRecord = map.get(key);
             if(valueRecord[1].equals(""))
-              clientOutput.write("$"+map.get(key).length()+"\r\n"+map.get(key)+"\r\n");
+              clientOutput.write("$"+valueRecord[0].length()+"\r\n"+valueRecord[0]+"\r\n");
             else {
               long expiryTime = curTime-Long.valueOf(valueRecord[1]);
               if(expiryTime>Long.valueOf(valueRecord[2])) {
                 clientOutput.write("$-1\r\n");
               } 
               else {
-                clientOutput.write("$"+map.get(key).length()+"\r\n"+map.get(key)+"\r\n");
+                clientOutput.write("$"+valueRecord[0].length()+"\r\n"+valueRecord[0]+"\r\n");
               }
             }
           }
