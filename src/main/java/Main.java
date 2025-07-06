@@ -55,6 +55,8 @@ public class Main {
              new OutputStreamWriter(clientSocket.getOutputStream()));) {
       String content;
 
+      HashMap<String,String> map = new HashMap<>();
+
       while ((content = clientInput.readLine()) != null) {
         System.out.println(content);
         if (content.equalsIgnoreCase("ping")) {
@@ -66,6 +68,18 @@ public class Main {
           clientOutput.write(numBytes + "\r\n" + clientInput.readLine() +
                              "\r\n");
           clientOutput.flush();
+        } else if(content.equalsIgnoreCase("set")) {
+          String key = clientInput.readLine();
+          map.put(key,clientInput.readLine());
+          clientOutput.write("+OK\r\n");
+        } else if(content.equalsIgnoreCase("get")) {
+          String key = clientInput.readLine();
+          if(!map.containsKey(key)) {
+            clientOutput.write("$-1\r\n");
+          }
+          else {
+            clientOutput.write("$"+map.get(key).length()+map.get(key)+"\r\n");
+          }
         }
       }
     } catch (IOException e) {
