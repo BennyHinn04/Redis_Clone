@@ -76,19 +76,20 @@ public class Main {
           System.out.println(clientInput.readLine());
           String value = clientInput.readLine();
           System.out.println(value);
+          clientOutput.write("+OK\r\n");
+          clientOutput.flush();
           boolean expirySet = clientInput.readLine()!=null;
           System.out.println(expirySet);
           if(expirySet&&clientInput.readLine().equalsIgnoreCase("px")) {
             clientInput.readLine();
             map.put(key,new String[]{value,String.valueOf(curTime),clientInput.readLine()});
-            clientOutput.write("+OK\r\n");
-            clientOutput.flush();
+            //clientOutput.write("+OK\r\n");
+            //clientOutput.flush();
           }
           else {
             map.put(key,new String[]{value,"",""});
             System.out.println("no expiry");
-            clientOutput.write("+OK\r\n");
-            clientOutput.flush();
+            
           }
         } else if(content.equalsIgnoreCase("get")) {
           long curTime = System.currentTimeMillis();
