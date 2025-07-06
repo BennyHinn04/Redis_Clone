@@ -77,7 +77,7 @@ public class Main {
           System.out.println(value);
           map.put(key,value);
           clientOutput.write("+OK\r\n");
-         // clientOutput.flush();
+          clientOutput.flush();
         } else if(content.equalsIgnoreCase("get")) {
           System.out.println(clientInput.readLine());
           String key = clientInput.readLine();
@@ -88,7 +88,7 @@ public class Main {
           else {
             clientOutput.write("$"+map.get(key).length()+map.get(key)+"\r\n");
           }
-         // clientOutput.flush();
+          clientOutput.flush();
         }
       }
       clientOutput.close();
