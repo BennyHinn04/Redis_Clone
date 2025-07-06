@@ -56,11 +56,13 @@ public class Main {
       String content;
 
       while ((content = clientInput.readLine()) != null) {
+        System.out.println(content);
         if (content.equalsIgnoreCase("ping")) {
           clientOutput.write("+PONG\r\n");
           clientOutput.flush();
         } else if (content.equalsIgnoreCase("echo")) {
           String numBytes = clientInput.readLine();
+          System.out.println(numBytes);
           clientOutput.write(numBytes + "\r\n" + clientInput.readLine() +
                              "\r\n");
           clientOutput.flush();
