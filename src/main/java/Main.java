@@ -77,6 +77,7 @@ public class Main {
           String value = clientInput.readLine();
           System.out.println(value);
           boolean expirySet = clientInput.readLine()!=null;
+          System.out.println(expirySet);
           if(expirySet&&clientInput.readLine().equalsIgnoreCase("px")) {
             clientInput.readLine();
             map.put(key,new String[]{value,String.valueOf(curTime),clientInput.readLine()});
