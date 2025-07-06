@@ -80,12 +80,14 @@ public class Main {
           if(expirySet&&clientInput.readLine().equalsIgnoreCase("px")) {
             clientInput.readLine();
             map.put(key,new String[]{value,String.valueOf(curTime),clientInput.readLine()});
+            clientOutput.write("+OK\r\n");
+            clientOutput.flush();
           }
           else {
             map.put(key,new String[]{value,"",""});
+            clientOutput.write("+OK\r\n");
+            clientOutput.flush();
           }
-          clientOutput.write("+OK\r\n");
-          clientOutput.flush();
         } else if(content.equalsIgnoreCase("get")) {
           long curTime = System.currentTimeMillis();
           System.out.println(clientInput.readLine());
