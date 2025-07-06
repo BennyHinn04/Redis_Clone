@@ -71,7 +71,7 @@ public class Main {
         } else if(content.equalsIgnoreCase("set")) {
           clientInput.readLine();
           String key = clientInput.readLine();
-          clientInput.readLine()
+          clientInput.readLine();
           map.put(key,clientInput.readLine());
           clientOutput.write("+OK\r\n");
         } else if(content.equalsIgnoreCase("get")) {
