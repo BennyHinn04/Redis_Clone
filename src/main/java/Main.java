@@ -9,7 +9,7 @@ import java.net.Socket;
 
 public class Main {
   public static void main(String[] args){
-    
+    Util utilclass = new Util();
     System.out.println("Logs from your program will appear here!");
 
     
@@ -21,9 +21,38 @@ public class Main {
           serverSocket = new ServerSocket(port);
     
           serverSocket.setReuseAddress(true);
+          clientSocket = serverSocket.accept();
+          /*
           while((clientSocket = serverSocket.accept())!=null) {
               new ClientHandler(clientSocket).start();
           }
+          */
+
+          //Echo
+          BufferedReader bf = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+          OutputStream outputStream = clientSocket.getOutputStream();
+          String line = bf.readLine();
+          int index = 1;
+          int totalValues = utilclass.parseInt(1,line);
+          index+=String.valueOf(totalValues).length();
+          index+=5;
+          int commandLength = utilclass.parseInt(index,line);
+          index+=String.valueOf(commandLength).length();
+          index+=4;
+          String command = utilclass.parseString(index,line,true);
+          index+=commandLength;
+          index+=5;
+          for(int i = 2;i<=totalValues;i++) {
+            String curStr = utilclass.parseString(index,line,false);
+            outputStream.write(curStr.getBytes());
+            index+=curStr.length();
+            index+=5;
+            int number = utilclass.parseInt(index,line);
+            index+=String.valueOf(number).length();
+          }
+          
+          
+          
         } catch(SocketTimeoutException te)  {
           System.out.println(te.getMessage());
         }
@@ -38,6 +67,31 @@ public class Main {
             System.out.println("IOException: " + e.getMessage());
           }
         }
+  }
+}
+class Util {
+  public int parseInt(int index,String line) {
+    String strNum = "";
+    while(index<line.length()&&Character.isDigit(line.charAt(index))) {
+      strNum+=line.charAt(index);
+      index++;
+    }
+    return Integer.valueOf(strNum);
+  }
+  public String parseString(int index,String line,boolean toLower) {
+    String curStr = "";
+    while(index<line.length()&&Character.isLetter(line.charAt(index))) {
+      if(!toLower) {
+        curStr+=line.charAt(index);
+      }
+      else if(Character.isUpperCase(line.charAt(index))) {
+        curStr+=Character.toLowerCase(line.charAt(index));
+      }
+      else 
+        curStr+=line.charAt(index);
+      index++;
+    }
+    return curStr;
   }
 }
 class ClientHandler extends Thread {
