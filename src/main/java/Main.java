@@ -73,7 +73,9 @@ public class Main {
           String key = clientInput.readLine();
           System.out.println(key);
           System.out.println(clientInput.readLine());
-          map.put(key,clientInput.readLine());
+          String value = clientInput.readLine();
+          System.out.println(value);
+          map.put(key,value);
           clientOutput.write("+OK\r\n");
         } else if(content.equalsIgnoreCase("get")) {
           System.out.println(clientInput.readLine());
