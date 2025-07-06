@@ -55,7 +55,7 @@ public class Main {
              new OutputStreamWriter(clientSocket.getOutputStream()));) {
       String content;
 
-      HashMap<String,String> map = new HashMap<>();
+      HashMap<String,String[]> map = new HashMap<>();
 
       while ((content = clientInput.readLine()) != null) {
         System.out.println(content);
@@ -69,16 +69,25 @@ public class Main {
                              "\r\n");
           clientOutput.flush();
         } else if(content.equalsIgnoreCase("set")) {
+          long curTime = System.currentTimeMillis();
           System.out.println(clientInput.readLine());
           String key = clientInput.readLine();
           System.out.println(key);
           System.out.println(clientInput.readLine());
           String value = clientInput.readLine();
           System.out.println(value);
-          map.put(key,value);
+          boolean expirySet = clientInput.readLine()!=null;
+          if(expirySet&&clientInput.readLine().equalsIgnoreCase("px")) {
+            clientInput.readLine();
+            map.put(key,new String[]{value,String.valueOf(curTime),clientInput.readLine()})
+          }
+          else {
+            map.put(key,new String[]{value,"",""});
+          }
           clientOutput.write("+OK\r\n");
           clientOutput.flush();
         } else if(content.equalsIgnoreCase("get")) {
+          long curTime = System.currentTimeMillis();
           System.out.println(clientInput.readLine());
           String key = clientInput.readLine();
           System.out.println(key);
@@ -86,7 +95,18 @@ public class Main {
             clientOutput.write("$-1\r\n");
           }
           else {
-            clientOutput.write("$"+map.get(key).length()+"\r\n"+map.get(key)+"\r\n");
+            String[] valueRecord = map.get(key);
+            if(valueRecord[1].equals(""))
+              clientOutput.write("$"+map.get(key).length()+"\r\n"+map.get(key)+"\r\n");
+            else {
+              long expiryTime = curTime-Long.valueOf(valueRecord[1]);
+              if(expiryTime>Long.valueOf(valueRecord[2])) {
+                clientOutput.write("$-1\r\n");
+              } 
+              else {
+                clientOutput.write("$"+map.get(key).length()+"\r\n"+map.get(key)+"\r\n");
+              }
+            }
           }
           clientOutput.flush();
         }
