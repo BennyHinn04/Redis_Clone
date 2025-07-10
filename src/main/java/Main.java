@@ -151,27 +151,38 @@ public class Main {
                     System.out.println(fileName);
                     clientInput.readLine();
                     
+                    String result = "";
                     if (file.exists()) {
-                        System.out.println(file.length());
-                        System.out.println("File exists in path " + fileName);
+                        long totalBits = file.length();
+                        
                         FileInputStream fis = new FileInputStream(file);
                         int bit;
                         int count = 0;
-                        StringBuilder key = new StringBuilder();
+                        String key = "";
+                        int wordCount = 0;
+                        boolean valid = false;
                         while ((bit = fis.read()) != -1) {
-                            if (count >= 47) {
+                            if (count >= 47 && count <= totalBits-9) {
                                 char c = (char) bit;
                                 if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
-                                    break;
+                                    if(valid) {
+                                        wordCount++;
+                                        if(wordCount%2==1) {
+                                            result += "$"+key.length()+"\r\n"+key+"\r\n";
+                                        }
+                                        key = "";
+                                    }
+                                    valid = false;
                                 } else {
-                                    key.append(c);
+                                    valid = true;
+                                    key += (char)bit;
                                 }
                             }
                             count++;
                         }
                         System.out.println(key);
                         clientOutput.write(
-                                "*1\r\n$" + key.length() + "\r\n" + key.toString() + "\r\n");
+                                "*"+String.valueOf(wordCount/2)+"\r\n$" + result);
                         clientOutput.flush();
                     }
                     else {
