@@ -57,6 +57,9 @@ public class Main {
 
       HashMap<String,String[]> map = new HashMap<>();
 
+      while((content = clientInput.readLine()) != null) {
+        System.out.println(content);
+      }
       while ((content = clientInput.readLine()) != null) {
         System.out.println(content);
         if (content.equalsIgnoreCase("ping")) {
