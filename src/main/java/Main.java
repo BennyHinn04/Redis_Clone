@@ -65,7 +65,7 @@ public class Main {
                         if(expirySet&&clientInput.readLine().equalsIgnoreCase("px")) {
                             clientInput.readLine();
                             map.put(key,new String[]{value,String.valueOf(curTime),clientInput.readLine()});
-
+                            System.out.println(map.get(key));
                         }
                         else {
                             map.put(key,new String[]{value,"",""});
@@ -75,6 +75,7 @@ public class Main {
                     else if(content.equalsIgnoreCase("get")) {
                         long curTime = System.currentTimeMillis();
                         String key = clientInput.readLine();
+                        System.out.println(key);
                         if(!map.containsKey(key)) {
                             clientOutput.write("$-1\r\n");
                             clientOutput.flush();
