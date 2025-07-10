@@ -15,7 +15,7 @@ import java.io.OutputStreamWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-class RDB_file {
+public class RDB_file {
     public static void main(String args[]) {
         System.out.println("Logs from your program will appear here");
 
