@@ -75,10 +75,13 @@ public class Main {
                     else if(content.equalsIgnoreCase("get")) {
                         long curTime = System.currentTimeMillis();
                         String key = clientInput.readLine();
-                        if(!map.containsKey(key))
+                        if(!map.containsKey(key)) {
                             clientOutput.write("$-1\r\n");
+                            clientOutput.flush();
+                        }
                         else {
                             String[] valueRecord = map.get(key);
+                            System.out.print(valueRecord[0]);
                             if(valueRecord[1].equals(""))
                                 clientOutput.write("$"+valueRecord[0].length()+"\r\n"+valueRecord[0]+"\r\n");
                             else {
