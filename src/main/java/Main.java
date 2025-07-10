@@ -26,7 +26,7 @@ public class Main {
             serverSocket = new ServerSocket(port);
 
             serverSocket.setReuseAddress(true);
-
+            HashMap<String,String[]> map = new HashMap<>();
             while(true) {
                 Socket clientSocket = serverSocket.accept();
 
@@ -36,7 +36,7 @@ public class Main {
 
                 String content;
 
-                HashMap<String,String[]> map = new HashMap<>();
+                
                 while((content = clientInput.readLine()) != null) {
                     
                     if(content.equalsIgnoreCase("ping")) {
