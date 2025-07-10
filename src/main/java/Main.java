@@ -21,7 +21,6 @@ public class Main {
             serverSocket = new ServerSocket(port);
 
             serverSocket.setReuseAddress(true);
-            
             while(true) {
                 Socket clientSocket = serverSocket.accept();
                 Thread threads = new Thread(()->processClient(clientSocket, args));
@@ -120,34 +119,26 @@ public class Main {
                     System.out.println(fileName);
                     clientInput.readLine();
                     
-                    if(file.exists()) {
-                    
-                        FileInputStream fis = new FileInputStream(fileName);
-                    
-                        String result = "";
+                    if (file.exists()) {
+                        System.out.println("File exists in path " + fileName);
+                        FileInputStream fis = new FileInputStream(file);
+                        int bit;
                         int count = 0;
-                        String curWord = "";
-                        int b;
-                        while((b = fis.read()) != -1) {
-                            if(b >= 32 && b <= 126) {
-                                curWord += (char)b;
-                            }
-                            else {
-                                if(curWord.length()>0) {
-                                    System.out.println(curWord);
-                                    count++;
-                                
+                        StringBuilder key = new StringBuilder();
+                        while ((bit = fis.read()) != -1) {
+                            if (count >= 47) {
+                                char c = (char) bit;
+                                if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
+                                    break;
+                                } else {
+                                    key.append(c);
                                 }
                             }
-                        }
-                        /* 
-                        while((words = fileReader.readLine()) != null) {
-                            result += "$" + String.valueOf(words.length()) + "\r\n" + words + "\r\n";
                             count++;
                         }
-                        result = "*" + String.valueOf(count) + "\r\n"+result;
-                        */
-                        clientOutput.write(result);
+                        System.out.println(key);
+                        clientOutput.write(
+                                "*1\r\n$" + key.length() + "\r\n" + key.toString() + "\r\n");
                         clientOutput.flush();
                     }
                     else {
