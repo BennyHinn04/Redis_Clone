@@ -20,9 +20,9 @@ public class Main {
     // You can use print statements as follows for debugging, they'll be visible
     // when running tests.
     System.out.println("Logs from your program will appear here!");
-    for(int i = 0;i<args.length;i++) [
+    for(int i = 0;i<args.length;i++) {
       System.out.println(args[i]);
-    ]
+    }
     //  Uncomment this block to pass the first stage
     ServerSocket serverSocket = null;
     int port = 6379;
