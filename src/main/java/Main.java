@@ -2,7 +2,6 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
@@ -10,8 +9,6 @@ import java.lang.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.HashMap;
-
-import javax.sound.midi.SysexMessage;
 
 
 public class Main {
@@ -143,12 +140,13 @@ public class Main {
                                 }
                             }
                         }
-
+                        /* 
                         while((words = fileReader.readLine()) != null) {
                             result += "$" + String.valueOf(words.length()) + "\r\n" + words + "\r\n";
                             count++;
                         }
                         result = "*" + String.valueOf(count) + "\r\n"+result;
+                        */
                         clientOutput.write(result);
                         clientOutput.flush();
                     }
