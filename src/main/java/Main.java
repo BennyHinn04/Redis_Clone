@@ -117,6 +117,7 @@ public class Main {
                         fileName = args[1] + "/" + args[3];
                     }
                     File file = new File(fileName);
+                    System.out.println(fileName);
                     clientInput.readLine();
                     
                     if(file.exists()) {
