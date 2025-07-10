@@ -129,7 +129,7 @@ public class Main {
                             result += "$" + String.valueOf(words.length()) + "\r\n" + words + "\r\n";
                             count++;
                         }
-                        result = "*" + String.valueOf(count) + "\r\n";
+                        result = "*" + String.valueOf(count) + "\r\n"+result;
                         clientOutput.write(result);
                         clientOutput.flush();
                     }
