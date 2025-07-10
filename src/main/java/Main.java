@@ -98,7 +98,7 @@ public class Main {
                 } else if (content.equalsIgnoreCase("config")) {
                     String dirName = args[1];
                     String dbFileName = args[3];
-                    fileName = dirName + dbFileName;
+                    fileName = dirName + "/" + dbFileName;
                     clientInput.readLine();
                     clientInput.readLine();
                     clientInput.readLine();
