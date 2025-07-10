@@ -1,6 +1,7 @@
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -9,6 +10,8 @@ import java.lang.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.HashMap;
+
+import javax.sound.midi.SysexMessage;
 
 
 public class Main {
@@ -121,10 +124,26 @@ public class Main {
                     clientInput.readLine();
                     
                     if(file.exists()) {
-                        BufferedReader fileReader = new BufferedReader(new FileReader(fileName));
-                        String words;
+                    
+                        FileInputStream fis = new FileInputStream(fileName);
+                    
                         String result = "";
                         int count = 0;
+                        String curWord = "";
+                        int b;
+                        while((b = fis.read()) != -1) {
+                            if(b >= 32 && b <= 126) {
+                                curWord += (char)b;
+                            }
+                            else {
+                                if(curWord.length()>0) {
+                                    System.out.println(curWord);
+                                    count++;
+                                
+                                }
+                            }
+                        }
+
                         while((words = fileReader.readLine()) != null) {
                             result += "$" + String.valueOf(words.length()) + "\r\n" + words + "\r\n";
                             count++;
