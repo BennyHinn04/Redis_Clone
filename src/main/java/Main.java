@@ -152,6 +152,7 @@ public class Main {
                     clientInput.readLine();
                     
                     if (file.exists()) {
+                        System.out.println(file.length());
                         System.out.println("File exists in path " + fileName);
                         FileInputStream fis = new FileInputStream(file);
                         int bit;
