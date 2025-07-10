@@ -169,6 +169,7 @@ public class Main {
                                         wordCount++;
                                         if(wordCount%2==1) {
                                             result += "$"+key.length()+"\r\n"+key+"\r\n";
+                                            System.out.println(key);
                                         }
                                         key = "";
                                     }
