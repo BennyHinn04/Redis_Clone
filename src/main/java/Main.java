@@ -75,8 +75,40 @@ public class Main {
                     long curTime = System.currentTimeMillis();
                     clientInput.readLine();
                     String key = clientInput.readLine();
-                    System.out.println(key);
-                    if (!map.containsKey(key)) {
+                    
+                    //From RDB file 
+                    String rdbFile = "";
+                    if(args.length==4) {
+                        rdbFile = args[1]+"/"+args[3];
+                    }
+                    
+                    if(!rdbFile.isEmpty()) {
+                        File file = new File(fileName);
+                        FileInputStream fis = new FileInputStream(file);
+                        int bit;
+                        int count = 0;
+                        String result = "";
+                        int invalid = 0;
+                        while ((bit = fis.read()) != -1) {
+                            if (count >= 47) {
+                                char c = (char) bit;
+                                if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
+                                    invalid++;
+                                    if(invalid>1)
+                                        break;
+                                    result = "";
+                                } else {
+                                    result += (char)bit;
+                                }
+                            }
+                            count++;
+                        }
+                        
+                        clientOutput.write(
+                                "$" + result.length() + "\r\n" + result + "\r\n");
+                        clientOutput.flush();
+                    }
+                    else if (!map.containsKey(key)) {
                         clientOutput.write("$-1\r\n");
                         clientOutput.flush();
                     } else {
