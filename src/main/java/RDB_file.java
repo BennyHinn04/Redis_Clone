@@ -48,11 +48,13 @@ public class RDB_file {
                     clientInput.readLine();
                     String command = clientInput.readLine();
                     if(command.equals("dir")) {
-                        clientOutput.write("$"+String.valueOf(dirName.length())+"\r\n"+dirName+"\r\n");
+                        clientOutput.write("*"+String.valueOf(dirName)+"\r\n$3\r\ndir\r\n"+
+                        "$"+String.valueOf(dirName.length())+"\r\n"+dirName+"\r\n");
                         clientOutput.flush();
                     }
                     else if(command.equals("dbfilename")) {
-                        clientOutput.write("$"+String.valueOf(dbFileName.length())+"\r\n"+dbFileName+"\r\n");
+                        clientOutput.write("*"+String.valueOf(dbFileName)+"\r\n$10\r\ndbfilename\r\n"+
+                        "$"+String.valueOf(dbFileName.length())+"\r\n"+dbFileName+"\r\n");
                         clientOutput.flush();
                     }
                 }
