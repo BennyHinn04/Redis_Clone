@@ -57,6 +57,7 @@ public class Main {
 
       HashMap<String,String[]> map = new HashMap<>();
 
+      System.out.println("Hello");
       while((content = clientInput.readLine()) != null) {
         System.out.println(content);
       }
