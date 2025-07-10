@@ -113,10 +113,14 @@ public class Main {
                         clientOutput.flush();
                     }
                 } else if (content.equalsIgnoreCase("keys")) {
+                    if(fileName.isEmpty()) {
+                        fileName = args[1] + "/" + args[3];
+                    }
                     File file = new File(fileName);
                     clientInput.readLine();
+                    
                     if(file.exists()) {
-                        BufferedReader fileReader = new BufferedReader(new FileReader(file));
+                        BufferedReader fileReader = new BufferedReader(new FileReader(fileName));
                         String words;
                         String result = "";
                         int count = 0;
