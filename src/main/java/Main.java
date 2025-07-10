@@ -74,6 +74,7 @@ public class Main {
                     }
                     else if(content.equalsIgnoreCase("get")) {
                         long curTime = System.currentTimeMillis();
+                        clientInput.readLine();
                         String key = clientInput.readLine();
                         System.out.println(key);
                         if(!map.containsKey(key)) {
