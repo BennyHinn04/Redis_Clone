@@ -183,7 +183,7 @@ public class Main {
                         }
                         System.out.println(key);
                         clientOutput.write(
-                                "*"+String.valueOf(wordCount/2)+"\r\n$" + result);
+                                "*"+String.valueOf(wordCount/2)+"\r\n" + result);
                         clientOutput.flush();
                     }
                     else {
