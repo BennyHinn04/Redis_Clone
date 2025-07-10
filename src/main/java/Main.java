@@ -83,7 +83,7 @@ public class Main {
                     }
                     
                     if(!rdbFile.isEmpty()) {
-                        File file = new File(fileName);
+                        File file = new File(rdbFile);
                         FileInputStream fis = new FileInputStream(file);
                         int bit;
                         int count = 0;
