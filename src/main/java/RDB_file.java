@@ -43,10 +43,10 @@ class RDB_file {
             String content = "";
             while((content = clientInput.readLine()) != null) {
                 if(content.equalsIgnoreCase("config")) {
-                    content.readLine();
-                    content.readLine();
-                    content.readLine();
-                    String command = content.readLine();
+                    clientInput.readLine();
+                    clientInput.readLine();
+                    clientInput.readLine();
+                    String command = clientInput.readLine();
                     if(command.equals("dir")) {
                         clientOutput.write(dirName);
                         clientOutput.flush();
