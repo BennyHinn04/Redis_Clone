@@ -1,5 +1,7 @@
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
@@ -31,6 +33,7 @@ public class Main {
     }
     public static void processClient(Socket clientSocket,String args[]) {
         HashMap<String,String[]> map = new HashMap<>();
+        String fileName = "";
         try {
             BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
@@ -95,6 +98,7 @@ public class Main {
                 } else if (content.equalsIgnoreCase("config")) {
                     String dirName = args[1];
                     String dbFileName = args[3];
+                    fileName = dirName + dbFileName;
                     clientInput.readLine();
                     clientInput.readLine();
                     clientInput.readLine();
@@ -107,6 +111,23 @@ public class Main {
                         clientOutput.write("*2\r\n$10\r\ndbfilename\r\n" +
                                 "$" + String.valueOf(dbFileName.length()) + "\r\n" + dbFileName + "\r\n");
                         clientOutput.flush();
+                    }
+                } else if (content.equalsIgnoreCase("keys")) {
+                    File file = new File(fileName);
+                    clientInput.readLine();
+                    if(file.exists()) {
+                        BufferedReader fileReader = new BufferedReader(new FileReader(file));
+                        String words;
+                        String result = "";
+                        int count = 0;
+                        while((words = fileReader.readLine()) != null) {
+                            result += "$" + String.valueOf(words.length()) + "\r\n" + words + "\r\n";
+                            count++;
+                        }
+                        result = "*" + String.valueOf(count) + "\r\n";
+                    }
+                    else {
+                        System.out.println("No such file exists");
                     }
                 }
             }
