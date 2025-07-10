@@ -22,7 +22,8 @@ public class Main {
             
             while(true) {
                 Socket clientSocket = serverSocket.accept();
-                processClient(clientSocket,args);
+                Thread threads = new Thread(()->processClient(clientSocket, args));
+                threads.start();
             }
         } catch(IOException e) {
             System.out.println(e.getMessage());
