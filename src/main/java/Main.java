@@ -130,6 +130,8 @@ public class Main {
                             count++;
                         }
                         result = "*" + String.valueOf(count) + "\r\n";
+                        clientOutput.write(result);
+                        clientOutput.flush();
                     }
                     else {
                         System.out.println("No such file exists");
