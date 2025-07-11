@@ -95,9 +95,20 @@ public class Main {
                         String keyString = "";
                         boolean valid = false;
                         while ((bit = fis.read()) != -1) {
-                            if (count >= 47 && count <= totalBits-9) {
+                            if (count >= 45 && count <= totalBits-9) {
                                 char c = (char) bit;
-                                if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
+                                if(bit == 252) {
+                                    int[] buffer = new int[8];
+                                    for(int i = 0;i<8;i++) {
+                                        buffer[i] = fis.read();
+                                    }
+                                    long value = 0;
+                                    for (int i = buffer.length - 1; i >= 0; i--) {
+                                        value = (value << 8) | (buffer[i] & 0xFF);
+                                    }
+                                    System.out.println(value);
+                                }
+                                else if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
                                     if(valid) {
                                         wordCount++;
                                         if(wordCount%2==1) {
