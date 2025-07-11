@@ -32,6 +32,7 @@ public class Main {
     }
     public static void processClient(Socket clientSocket,String args[]) {
         HashMap<String,String[]> map = new HashMap<>();
+        HashMap<String,String> rdbMap = new HashMap<>();
         String fileName = "";
         try {
             BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
@@ -78,34 +79,48 @@ public class Main {
                     
                     //From RDB file 
                     String rdbFile = "";
-                    if(args.length==4) {
+                    if(args.length == 4) {
                         rdbFile = args[1]+"/"+args[3];
                     }
                     
                     if(!rdbFile.isEmpty()) {
                         File file = new File(rdbFile);
+                        long totalBits = file.length();
                         FileInputStream fis = new FileInputStream(file);
                         int bit;
-                        int count = 0;
                         String result = "";
-                        int invalid = 0;
+                        int count = 0;
+                        String curWord = "";
+                        int wordCount = 0;
+                        String keyString = "";
+                        boolean valid = false;
                         while ((bit = fis.read()) != -1) {
-                            if (count >= 47) {
+                            if (count >= 47 && count <= totalBits-9) {
                                 char c = (char) bit;
                                 if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
-                                    invalid++;
-                                    if(invalid>1)
-                                        break;
-                                    result = "";
+                                    if(valid) {
+                                        wordCount++;
+                                        if(wordCount%2==1) {
+                                            keyString = curWord;
+                                            System.out.println(key);
+                                        }
+                                        else {
+                                            rdbMap.put(keyString,curWord);
+                                        }
+                                        curWord = "";
+                                    }
+                                    valid = false;
                                 } else {
-                                    result += (char)bit;
+                                    valid = true;
+                                    curWord += (char)bit;
                                 }
                             }
                             count++;
                         }
+                        System.out.println(key);
                         
                         clientOutput.write(
-                                "$" + result.length() + "\r\n" + result + "\r\n");
+                                "$" + rdbMap.get(key) + "\r\n" + result + "\r\n");
                         clientOutput.flush();
                     }
                     else if (!map.containsKey(key)) {
