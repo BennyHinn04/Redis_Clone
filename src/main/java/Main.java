@@ -120,7 +120,7 @@ public class Main {
                         System.out.println(key);
                         
                         clientOutput.write(
-                                "$" + rdbMap.get(key) + "\r\n" + result + "\r\n");
+                                "$" + rdbMap.get(key).length() + "\r\n" + rdbMap.get(key) + "\r\n");
                         clientOutput.flush();
                     }
                     else if (!map.containsKey(key)) {
