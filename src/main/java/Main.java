@@ -109,7 +109,7 @@ public class Main {
                                         value = (value << 8) | (buffer[i] & 0xFF);
                                     }
                                     expiryTime = value;
-                                    System.out.println(value);
+                                    System.out.println(value+" "+count);
                                 }
                                 else if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
                                     if(valid) {
