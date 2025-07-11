@@ -116,7 +116,6 @@ public class Main {
                                         wordCount++;
                                         if(wordCount%2==1) {
                                             keyString = curWord;
-                                            System.out.println(key);
                                         }
                                         else {
                                             String[] record = new String[2];
@@ -128,6 +127,7 @@ public class Main {
                                                 record[1] = "";
                                             }
                                             expiryTime = -1;
+                                            System.out.println("record "+record[1]);
                                             rdbMap.put(keyString, record);
                                         }
                                         curWord = "";
