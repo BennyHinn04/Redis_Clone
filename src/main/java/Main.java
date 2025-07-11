@@ -149,7 +149,7 @@ public class Main {
                         else {
                             long curGetTime = System.currentTimeMillis();
                             long curExpiryTime = Long.valueOf(retrievedRecord[1]);
-                            if(curGetTime<curExpiryTime) {
+                            if(curGetTime<=curExpiryTime) {
                                 clientOutput.write(
                                     "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
                             }
