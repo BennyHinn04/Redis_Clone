@@ -32,7 +32,8 @@ public class Main {
     }
     public static void processClient(Socket clientSocket,String args[]) {
         HashMap<String,String[]> map = new HashMap<>();
-        HashMap<String,String> rdbMap = new HashMap<>();
+        HashMap<String,String[]> rdbMap = new HashMap<>();
+
         String fileName = "";
         try {
             BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
@@ -94,6 +95,7 @@ public class Main {
                         int wordCount = 0;
                         String keyString = "";
                         boolean valid = false;
+                        long expiryTime = -1;
                         while ((bit = fis.read()) != -1) {
                             if (count >= 45 && count <= totalBits-9) {
                                 char c = (char) bit;
@@ -106,6 +108,7 @@ public class Main {
                                     for (int i = buffer.length - 1; i >= 0; i--) {
                                         value = (value << 8) | (buffer[i] & 0xFF);
                                     }
+                                    expiryTime = value;
                                     System.out.println(value);
                                 }
                                 else if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
@@ -116,7 +119,16 @@ public class Main {
                                             System.out.println(key);
                                         }
                                         else {
-                                            rdbMap.put(keyString,curWord);
+                                            String[] record = new String[2];
+                                            record[0] = curWord;
+                                            if(expiryTime!=-1) {
+                                                record[1] = String.valueOf(expiryTime);
+                                            }
+                                            else {
+                                                record[1] = "";
+                                            }
+                                            expiryTime = -1;
+                                            rdbMap.put(keyString, record);
                                         }
                                         curWord = "";
                                     }
@@ -129,9 +141,22 @@ public class Main {
                             count++;
                         }
                         System.out.println(key);
+                        String[] retrievedRecord = rdbMap.get(key);
                         
-                        clientOutput.write(
-                                "$" + rdbMap.get(key).length() + "\r\n" + rdbMap.get(key) + "\r\n");
+                        if(retrievedRecord[1]=="") 
+                            clientOutput.write(
+                                    "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
+                        else {
+                            long curGetTime = System.currentTimeMillis();
+                            long curExpiryTime = Long.valueOf(retrievedRecord[1]);
+                            if(curGetTime<curExpiryTime) {
+                                clientOutput.write(
+                                    "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
+                            }
+                            else {
+                                clientOutput.write("$-1\r\n");
+                            }
+                        }
                         clientOutput.flush();
                     }
                     else if (!map.containsKey(key)) {
