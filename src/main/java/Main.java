@@ -135,6 +135,19 @@ public class Main {
                                         curWord = "";
                                     }
                                     valid = false;
+                                    if(bit == 252) {
+                                        int[] buffer = new int[8];
+                                        for(int i = 0;i<8;i++) {
+                                            buffer[i] = fis.read();
+                                            count++;
+                                        }
+                                        long value = 0;
+                                        for (int i = buffer.length - 1; i >= 0; i--) {
+                                            value = (value << 8) | (buffer[i] & 0xFF);
+                                        }
+                                        expiryTime = value;
+                                        System.out.println(value+" "+count);
+                                    }
                                 } else {
                                     valid = true;
                                     curWord += (char)bit;
