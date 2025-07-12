@@ -257,7 +257,8 @@ public class Main {
                     clientInput.readLine();
                     String argument = clientInput.readLine();
                     if (argument.equals("replication")) {
-                        clientOutput.write("$" + "42" + "\r\n" + "8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb:0" + "\r\n");
+                        clientOutput.write("$" + "14" + "\r\n" + "master_replid:8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb" + "\r\n"
+                        + "$" + "20" + "\r\n" + "master_repl_offset:0" + "\r\n");
                         clientOutput.flush();
                     }
                 }
