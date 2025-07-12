@@ -17,14 +17,33 @@ public class Main {
 
         ServerSocket serverSocket = null;
         int port = 6379;
-        try {
-            serverSocket = new ServerSocket(port);
-
+        if(args.length>0 && args[0].equals("--port")) {
+            serverSocket = new ServerSocket(Integer.valueOf(args[1]));
             serverSocket.setReuseAddress(true);
-            while(true) {
+            while (true) { 
                 Socket clientSocket = serverSocket.accept();
                 Thread threads = new Thread(()->processClient(clientSocket, args));
                 threads.start();
+            }
+        }
+        try {
+            if (args.length > 0 && args[0].equals("--port")) {
+                serverSocket = new ServerSocket(Integer.valueOf(args[1]));
+                serverSocket.setReuseAddress(true);
+                while (true) {
+                    Socket clientSocket = serverSocket.accept();
+                    Thread threads = new Thread(() -> processClient(clientSocket, args));
+                    threads.start();
+                }
+            } else {
+                serverSocket = new ServerSocket(port);
+
+                serverSocket.setReuseAddress(true);
+                while (true) {
+                    Socket clientSocket = serverSocket.accept();
+                    Thread threads = new Thread(() -> processClient(clientSocket, args));
+                    threads.start();
+                }
             }
         } catch(IOException e) {
             System.out.println(e.getMessage());
