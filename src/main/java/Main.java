@@ -257,7 +257,7 @@ public class Main {
                     clientInput.readLine();
                     String argument = clientInput.readLine();
                     if (argument.equals("replication")) {
-                        clientOutput.write("$" + String.valueOf(5+serverRole.length()) + "\r\n" + "role:"+serverRole + "\r\n");
+                        clientOutput.write("$" + "42" + "\r\n" + "8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb:0" + "\r\n");
                         clientOutput.flush();
                     }
                 }
