@@ -103,6 +103,7 @@ public class Main {
                                     int[] buffer = new int[8];
                                     for(int i = 0;i<8;i++) {
                                         buffer[i] = fis.read();
+                                        count++;
                                     }
                                     long value = 0;
                                     for (int i = buffer.length - 1; i >= 0; i--) {
