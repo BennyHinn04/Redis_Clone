@@ -23,7 +23,7 @@ public class Main {
                 serverSocket.setReuseAddress(true);
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket, args));
+                    Thread threads = new Thread(() -> processClient(clientSocket, args,"slave"));
                     threads.start();
                 }
             } else {
@@ -32,7 +32,7 @@ public class Main {
                 serverSocket.setReuseAddress(true);
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket, args));
+                    Thread threads = new Thread(() -> processClient(clientSocket, args,"master"));
                     threads.start();
                 }
             }
@@ -40,7 +40,7 @@ public class Main {
             System.out.println(e.getMessage());
         }
     }
-    public static void processClient(Socket clientSocket,String args[]) {
+    public static void processClient(Socket clientSocket,String args[], String serverRole) {
         HashMap<String,String[]> map = new HashMap<>();
         HashMap<String,String[]> rdbMap = new HashMap<>();
 
@@ -53,7 +53,7 @@ public class Main {
             String content;
 
             while ((content = clientInput.readLine()) != null) {
-
+                System.out.println(content);
                 if (content.equalsIgnoreCase("ping")) {
                     clientOutput.write("+PONG\r\n");
                     clientOutput.flush();
@@ -252,6 +252,12 @@ public class Main {
                     }
                     else {
                         System.out.println("No such file exists");
+                    }
+                } else if (content.equalsIgnoreCase("info")) {
+                    clientInput.readLine();
+                    String argument = clientInput.readLine();
+                    if (argument.equals("replication")) {
+                        clientOutput.write("$" + String.valueOf(5+serverRole.length()) + "\r\n" + serverRole + "\r\n");
                     }
                 }
             }
