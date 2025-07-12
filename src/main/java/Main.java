@@ -10,8 +10,6 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.HashMap;
 
-import javax.sound.midi.SysexMessage;
-
 
 public class Main {
     public static void main(String[] args) {
@@ -131,6 +129,7 @@ public class Main {
                                             expiryTime = -1;
                                             System.out.println("record "+record[1]);
                                             rdbMap.put(keyString, record);
+                                            System.out.println("Inserting "+" "+keyString+" "+record[1]);
                                         }
                                         curWord = "";
                                     }
@@ -151,7 +150,7 @@ public class Main {
                         else {
                             long curGetTime = System.currentTimeMillis();
                             long curExpiryTime = Long.valueOf(retrievedRecord[1]);
-                            System.out.println(curGetTime + " " + curExpiryTime);
+                            System.out.println(curGetTime + " " + curExpiryTime+" "+key);
                             if(curGetTime<=curExpiryTime) {
                                 clientOutput.write(
                                     "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
