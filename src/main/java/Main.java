@@ -17,15 +17,6 @@ public class Main {
 
         ServerSocket serverSocket = null;
         int port = 6379;
-        if(args.length>0 && args[0].equals("--port")) {
-            serverSocket = new ServerSocket(Integer.valueOf(args[1]));
-            serverSocket.setReuseAddress(true);
-            while (true) { 
-                Socket clientSocket = serverSocket.accept();
-                Thread threads = new Thread(()->processClient(clientSocket, args));
-                threads.start();
-            }
-        }
         try {
             if (args.length > 0 && args[0].equals("--port")) {
                 serverSocket = new ServerSocket(Integer.valueOf(args[1]));
