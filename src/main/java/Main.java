@@ -9,6 +9,7 @@ import java.lang.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.HashMap;
+import java.util.HexFormat;
 
 
 public class Main {
@@ -319,9 +320,14 @@ public class Main {
                     clientInput.readLine();
                     clientOutput.write("+FULLRESYNC 8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb 0\r\n");
                     clientOutput.flush();
-                    clientOutput.write("$88\r\n826968738348484949-691141011001051154511810111455546504648"+
-                    "-6101141011001051154598105116115-6464-6599116105109101-621098-68101-6811711510110045"+
-                    "109101109-62-80-60160-6897111102459897115101-640-1-1611059-2-64-190-94");
+                    byte[] contents = HexFormat.of().parseHex(
+        "524544495330303131fa0972656469732d76657205372e322e30fa0a72656469732d62697473c040fa056374696d65c26d08bc65fa08757365642d6d656dc2b0c41000fa08616f662d62617365c000fff06e3bfec0ff5aa2");
+                    clientOutput.write("$"+contents.length+"\r\n");
+                    String result = "";
+                    for(int i = 0;i<contents.length;i++) {
+                        result += String.valueOf(contents[i]);
+                    }
+                    clientOutput.write(result);
                     clientOutput.flush();
                 }
             }
