@@ -18,14 +18,14 @@ public class Main {
         ServerSocket serverSocket = null;
         int port = 6379;
         try {
-            if (args.length > 3 && args[0].equals("--replicaof")) {
+            if (args.length > 3 && args[2].equals("--replicaof")) {
                 serverSocket = new ServerSocket(Integer.valueOf(args[1]));
                 serverSocket.setReuseAddress(true);
                 if(args.length==4) {
                     String[] address = args[3].split(" ");
                     String hostAddr = address[0];
                     int portAddr = Integer.valueOf(address[1]);
-                    System.out.println(portAddr);
+                  
                     Socket masterSocket = new Socket(hostAddr, portAddr);
                     BufferedReader masterInput = new BufferedReader(new InputStreamReader(masterSocket.getInputStream()));
 
@@ -59,6 +59,7 @@ public class Main {
                     threads.start();
                 }
             } else {
+               
                 serverSocket = new ServerSocket(port);
                 
                 if(args.length > 0 && args[0].equals("--port")) {
@@ -73,7 +74,7 @@ public class Main {
                 }
             }
         } catch(IOException e) {
-            System.out.println(e.getMessage()+" problem in replica");
+            System.out.println(e.getMessage());
         }
     }
     public static void processClient(Socket clientSocket,String args[], String serverRole) {
