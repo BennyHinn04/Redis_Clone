@@ -17,10 +17,8 @@ public class Main {
         
         ServerSocket serverSocket = null;
         int port = 6379;
-        Boolean replicaFound = false;
         try {
-            if (args.length > 0 && args[0].equals("--port")) {
-                replicaFound = true;
+            if (args.length > 3 && args[0].equals("--replicaof")) {
                 serverSocket = new ServerSocket(Integer.valueOf(args[1]));
                 serverSocket.setReuseAddress(true);
                 if(args.length==4) {
@@ -51,8 +49,6 @@ public class Main {
                         masterOutput.flush();
                         
                     }
-                    //slave.getOutputStream().write("*3\r\n$8\r\nREPLCONF\r\n$14\r\nlistening-port\r\n$4\r\n6380\r\n".getBytes());
-                    //slave.getOutputStream().write("*3\r\n$8\r\nREPLCONF\r\n$4\r\ncapa\r\n$6\r\npsync2\r\n".getBytes());
                     
 
                 }
@@ -63,14 +59,12 @@ public class Main {
                 }
             } else {
                 serverSocket = new ServerSocket(port);
-                String role = "";
-                if(args.length > 0) {
-                    if((args[0].equals("--port") &&  Integer.valueOf(args[1]) == 6380 )|| replicaFound) {
-                        role = "master";
-                    }
+                
+                if(args.length > 0 && args[0].equals("--port")) {
+                    
                 }
                 serverSocket.setReuseAddress(true);
-                String serverRole = role;
+                
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
                     Thread threads = new Thread(() -> processClient(clientSocket, args, "master"));
@@ -312,6 +306,11 @@ public class Main {
                             clientOutput.flush();
                        // }
                     }
+                } else if (content.equalsIgnoreCase("replconf")) {
+                    clientInput.readLine();
+                    clientInput.readLine();
+                    clientOutput.write("+OK\r\n");
+                    clientOutput.flush();
                 }
             }
                 
