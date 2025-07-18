@@ -41,7 +41,7 @@ public class Main {
                         masterOutput.flush();
                         reply = masterInput.readLine();
                     }
-                    if(reply.equals("+OK\r\n")) {
+                    if(reply.equals("+OK")) {
                         masterOutput.write("*3\r\n$8\r\nREPLCONF\r\n$4\r\ncapa\r\n$6\r\npsync2\r\n");
                         masterOutput.flush();
                     }
