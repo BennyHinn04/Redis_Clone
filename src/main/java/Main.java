@@ -40,7 +40,7 @@ public class Main {
                 String serverRole = role;
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket, args, serverRole));
+                    Thread threads = new Thread(() -> processClient(clientSocket, args, "master"));
                     threads.start();
                 }
             }
@@ -273,7 +273,7 @@ public class Main {
                         }
                         else {
 
-                            clientOutput.write("$" + "76" + "\r\n" + "master_replid:8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb" + "\r\n" + "master_repl_offset:0" + "\r\n");
+                            clientOutput.write("$" + String.valueOf(81+serverRole.length()) + "\r\n" + "master_replid:8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb" + "\r\n" + "master_repl_offset:0" + "\r\n" + "role:"+serverRole+"\r\n");
                         //+ "$" + "20" + "\r\n" +    "master_repl_offset:0" + "\r\n");
                             clientOutput.flush();
                         }
