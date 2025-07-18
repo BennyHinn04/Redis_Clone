@@ -1,5 +1,7 @@
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
@@ -21,6 +23,17 @@ public class Main {
                 replicaFound = true;
                 serverSocket = new ServerSocket(Integer.valueOf(args[1]));
                 serverSocket.setReuseAddress(true);
+                if(args.length==4) {
+                    String[] address = args[3].split(" ");
+                    String hostAddr = address[0].substring(1);
+                    int portAddr = Integer.valueOf(address[1].substring(0,address[1].length()-1));
+                    Socket slave = new Socket(hostAddr,
+                                  portAddr);
+                    slave.getOutputStream().write("*1\r\n$4\r\nPING\r\n".getBytes());
+                    slave.getOutputStream().flush();
+                    slave.close();
+
+                }
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
                     Thread threads = new Thread(() -> processClient(clientSocket, args,"slave"));
@@ -58,10 +71,7 @@ public class Main {
 
             String content;
 
-            clientOutput.write(String.valueOf(args.length));
-            clientOutput.write("hello");
-            clientOutput.flush();
-            /* 
+            
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
                 if (content.equalsIgnoreCase("ping")) {
@@ -282,7 +292,7 @@ public class Main {
                     }
                 }
             }
-                */
+                
         } catch(IOException e) {
             System.out.println(e.getMessage());
         }
