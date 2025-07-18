@@ -1,7 +1,5 @@
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
@@ -63,7 +61,7 @@ public class Main {
             clientOutput.write(String.valueOf(args.length));
             clientOutput.write("hello");
             clientOutput.flush();
-
+            /* 
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
                 if (content.equalsIgnoreCase("ping")) {
@@ -284,8 +282,10 @@ public class Main {
                     }
                 }
             }
+                */
         } catch(IOException e) {
             System.out.println(e.getMessage());
         }
+            
     }
 }
