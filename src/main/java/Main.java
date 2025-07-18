@@ -25,6 +25,7 @@ public class Main {
                     String[] address = args[3].split(" ");
                     String hostAddr = address[0];
                     int portAddr = Integer.valueOf(address[1]);
+                    System.out.println(portAddr);
                     Socket masterSocket = new Socket(hostAddr, portAddr);
                     BufferedReader masterInput = new BufferedReader(new InputStreamReader(masterSocket.getInputStream()));
 
@@ -72,7 +73,7 @@ public class Main {
                 }
             }
         } catch(IOException e) {
-            System.out.println(e.getMessage());
+            System.out.println(e.getMessage()+" problem in replica");
         }
     }
     public static void processClient(Socket clientSocket,String args[], String serverRole) {
