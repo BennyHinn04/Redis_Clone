@@ -59,7 +59,7 @@ public class Main {
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
             String content;
-
+            System.out.println(args.length);
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
                 if (content.equalsIgnoreCase("ping")) {
