@@ -60,11 +60,12 @@ public class Main {
                 }
             } else {
                
-                serverSocket = new ServerSocket(port);
+                
                 
                 if(args.length > 0 && args[0].equals("--port")) {
                     port = Integer.valueOf(args[1]);
                 }
+                serverSocket = new ServerSocket(port);
                 serverSocket.setReuseAddress(true);
                 
                 while (true) {
