@@ -314,6 +314,11 @@ public class Main {
                     clientInput.readLine();
                     clientOutput.write("+OK\r\n");
                     clientOutput.flush();
+                } else if (content.equalsIgnoreCase("psync")) {
+                    clientInput.readLine();
+                    clientInput.readLine();
+                    clientOutput.write("+FULLRESYNC 8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb 0\r\n");
+                    clientOutput.flush();
                 }
             }
                 
