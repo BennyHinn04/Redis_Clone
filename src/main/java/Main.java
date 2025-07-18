@@ -28,11 +28,16 @@ public class Main {
                 }
             } else {
                 serverSocket = new ServerSocket(port);
-
+                String role = "";
+                if(args.length > 0) {
+                    if(args[0].equals("--port") &&  Integer.valueOf(args[1]) == 6380) {
+                        role = "master";
+                    }
+                }
                 serverSocket.setReuseAddress(true);
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket, args,"master"));
+                    Thread threads = new Thread(() -> processClient(clientSocket, args, role));
                     threads.start();
                 }
             }
@@ -255,11 +260,20 @@ public class Main {
                     }
                 } else if (content.equalsIgnoreCase("info")) {
                     clientInput.readLine();
+                    int portNumber = 0;
+                    
                     String argument = clientInput.readLine();
                     if (argument.equals("replication")) {
-                        clientOutput.write("$" + "76" + "\r\n" + "master_replid:8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb" + "\r\n" + "master_repl_offset:0" + "\r\n");
-                        //+ "$" + "20" + "\r\n" + "master_repl_offset:0" + "\r\n");
-                        clientOutput.flush();
+                        if(!serverRole.isEmpty()) {
+                            clientOutput.write("$"+String.valueOf(5+serverRole.length())+"\r\n"+"role:"+serverRole+"\r\n");
+                            clientOutput.flush();
+                        }
+                        else {
+
+                            clientOutput.write("$" + "76" + "\r\n" + "master_replid:8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb" + "\r\n" + "master_repl_offset:0" + "\r\n");
+                        //+ "$" + "20" + "\r\n" +    "master_repl_offset:0" + "\r\n");
+                            clientOutput.flush();
+                        }
                     }
                 }
             }
