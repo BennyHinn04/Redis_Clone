@@ -14,11 +14,13 @@ import java.util.HashMap;
 public class Main {
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
-
+        
         ServerSocket serverSocket = null;
         int port = 6379;
+        Boolean replicaFound = false;
         try {
             if (args.length > 0 && args[0].equals("--port")) {
+                replicaFound = true;
                 serverSocket = new ServerSocket(Integer.valueOf(args[1]));
                 serverSocket.setReuseAddress(true);
                 while (true) {
@@ -30,7 +32,7 @@ public class Main {
                 serverSocket = new ServerSocket(port);
                 String role = "";
                 if(args.length > 0) {
-                    if(args[0].equals("--port") &&  Integer.valueOf(args[1]) == 6380) {
+                    if((args[0].equals("--port") &&  Integer.valueOf(args[1]) == 6380 )|| replicaFound) {
                         role = "master";
                     }
                 }
