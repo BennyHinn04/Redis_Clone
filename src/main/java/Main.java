@@ -19,7 +19,7 @@ public class Main {
         try {
             if (args.length > 0 && args[0].equals("--port")) {
                 replicaFound = true;
-                serverSocket = new ServerSocket(Integer.valueOf(args[1]));
+                serverSocket = new ServerSocket(port);
                 serverSocket.setReuseAddress(true);
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
@@ -59,7 +59,7 @@ public class Main {
             String content;
 
             clientOutput.write(String.valueOf(args.length));
-            clientOutput.write("hello");
+            
             clientOutput.flush();
             /* 
             while ((content = clientInput.readLine()) != null) {
