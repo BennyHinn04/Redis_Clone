@@ -27,13 +27,27 @@ public class Main {
                     String[] address = args[3].split(" ");
                     String hostAddr = address[0];
                     int portAddr = Integer.valueOf(address[1]);
-                    Socket slave = new Socket(hostAddr,
-                                  portAddr);
-                    slave.getOutputStream().write("*1\r\n$4\r\nPING\r\n".getBytes());
+                    Socket masterSocket = new Socket(hostAddr, portAddr);
+                    BufferedReader masterInput = new BufferedReader(new InputStreamReader(masterSocket.getInputStream()));
+
+                    BufferedWriter masterOutput = new BufferedWriter(new OutputStreamWriter(masterSocket.getOutputStream()));
+
+                    masterOutput.write("*1\r\n$4\r\nPING\r\n");
+                    masterOutput.flush();
+
+                    String reply = masterInput.readLine();
+                    if(reply.equals("+PONG\r\n")) {
+                        masterOutput.write("*3\r\n$8\r\nREPLCONF\r\n$14\r\nlistening-port\r\n$4\r\n"+args[1]+"\r\n");
+                        masterOutput.flush();
+                        reply = masterInput.readLine();
+                    }
+                    if(reply.equals("+OK\r\n")) {
+                        masterOutput.write("*3\r\n$8\r\nREPLCONF\r\n$4\r\ncapa\r\n$6\r\npsync2\r\n");
+                        masterOutput.flush();
+                    }
                     //slave.getOutputStream().write("*3\r\n$8\r\nREPLCONF\r\n$14\r\nlistening-port\r\n$4\r\n6380\r\n".getBytes());
                     //slave.getOutputStream().write("*3\r\n$8\r\nREPLCONF\r\n$4\r\ncapa\r\n$6\r\npsync2\r\n".getBytes());
-                    slave.getOutputStream().flush();
-                    slave.close();
+                    
 
                 }
                 while (true) {
