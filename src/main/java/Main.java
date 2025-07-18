@@ -59,7 +59,7 @@ public class Main {
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
             String content;
-            clientOutput.write(args.length);
+            clientOutput.write(String.valueOf(args.length));
             clientOutput.flush();
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
