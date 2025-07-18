@@ -52,7 +52,7 @@ public class Main {
         
         String fileName = "";
         try {
-            clientSocket = new ServerSocket(6379).accept();
+            clientSocket = new ServerSocket(6380).accept();
             BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
