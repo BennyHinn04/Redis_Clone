@@ -25,8 +25,8 @@ public class Main {
                 serverSocket.setReuseAddress(true);
                 if(args.length==4) {
                     String[] address = args[3].split(" ");
-                    String hostAddr = address[0].substring(1);
-                    int portAddr = Integer.valueOf(address[1].substring(0,address[1].length()-1));
+                    String hostAddr = address[0];
+                    int portAddr = Integer.valueOf(address[1]);
                     Socket slave = new Socket(hostAddr,
                                   portAddr);
                     slave.getOutputStream().write("*1\r\n$4\r\nPING\r\n".getBytes());
