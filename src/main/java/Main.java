@@ -19,7 +19,7 @@ public class Main {
         try {
             if (args.length > 0 && args[0].equals("--port")) {
                 replicaFound = true;
-                serverSocket = new ServerSocket(port);
+                serverSocket = new ServerSocket(Integer.valueOf(args[1]));
                 serverSocket.setReuseAddress(true);
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
@@ -49,9 +49,10 @@ public class Main {
     public static void processClient(Socket clientSocket,String args[], String serverRole) {
         HashMap<String,String[]> map = new HashMap<>();
         HashMap<String,String[]> rdbMap = new HashMap<>();
-
+        
         String fileName = "";
         try {
+            clientSocket = new ServerSocket(6379).accept();
             BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
@@ -59,7 +60,7 @@ public class Main {
             String content;
 
             clientOutput.write(String.valueOf(args.length));
-            
+            clientOutput.write("hello");
             clientOutput.flush();
             /* 
             while ((content = clientInput.readLine()) != null) {
