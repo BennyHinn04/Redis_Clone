@@ -35,9 +35,10 @@ public class Main {
                     }
                 }
                 serverSocket.setReuseAddress(true);
+                String serverRole = role;
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket, args, role));
+                    Thread threads = new Thread(() -> processClient(clientSocket, args, serverRole));
                     threads.start();
                 }
             }
