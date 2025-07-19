@@ -128,6 +128,8 @@ public class Main {
                                         + "\r\n" + key + "\r\n$" + String.valueOf(value.length()) + "\r\n" + value + "\r\n").getBytes());
                             }
                         }
+                        System.out.println(key+" "+value+" "+serverRole);
+
                         map.put(key, new String[]{value, "", ""});
 
                     }
