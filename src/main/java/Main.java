@@ -21,7 +21,9 @@ public class Main {
         ServerSocket serverSocket = null;
         int port = 6379;
         try {
+            
             if (args.length > 3 && args[2].equals("--replicaof")) {
+                HashMap<String,String[]> map = new HashMap<>();
                 serverSocket = new ServerSocket(Integer.valueOf(args[1]));
                 serverSocket.setReuseAddress(true);
                 if(args.length==4) {
@@ -58,13 +60,13 @@ public class Main {
                 }
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket,new ArrayList<>(), args,"slave"));
+                    Thread threads = new Thread(() -> processClient(clientSocket,map,new ArrayList<>(), args,"slave"));
                     threads.start();
                 }
             } else {
                
                 
-                
+                HashMap<String,String[]> map = new HashMap<>();
                 if(args.length > 0 && args[0].equals("--port")) {
                     port = Integer.valueOf(args[1]);
                 }
@@ -73,7 +75,7 @@ public class Main {
                 ArrayList<OutputStream> replicaOutputStreams = new ArrayList<>();
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket,replicaOutputStreams, args, "master"));
+                    Thread threads = new Thread(() -> processClient(clientSocket,map,replicaOutputStreams, args, "master"));
                     threads.start();
                 }
             }
@@ -81,8 +83,8 @@ public class Main {
             System.out.println(e.getMessage());
         }
     }
-    public static void processClient(Socket clientSocket,ArrayList<OutputStream> replicaOuputStreams,String args[], String serverRole) {
-        HashMap<String,String[]> map = new HashMap<>();
+    public static void processClient(Socket clientSocket,HashMap<String,String[]> map,ArrayList<OutputStream> replicaOuputStreams,String args[], String serverRole) {
+        
         HashMap<String,String[]> rdbMap = new HashMap<>();
         
         String fileName = "";
@@ -206,7 +208,7 @@ public class Main {
                         }
                         System.out.println(key);
                         String[] retrievedRecord = rdbMap.get(key);
-                        
+
                         if(retrievedRecord[1]=="") 
                             clientOutput.write(
                                     "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
