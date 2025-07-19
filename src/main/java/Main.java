@@ -58,7 +58,7 @@ public class Main {
                 }
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket, args,"slave"));
+                    Thread threads = new Thread(() -> processClient(clientSocket,new ArrayList<>(), args,"slave"));
                     threads.start();
                 }
             } else {
@@ -122,11 +122,13 @@ public class Main {
                         map.put(key, new String[] { value, String.valueOf(curTime), clientInput.readLine() });
                         System.out.println(map.get(key));
                     } else {
-                        for(OutputStream replicaStreams: replicaOuputStreams) {
-                            replicaStreams.write(("*3\r\n$3\r\nSET\r\n$"+String.valueOf(key.length())+
-                            "\r\n"+key+"\r\n$"+String.valueOf(value.length())+"\r\n"+value+"\r\n").getBytes());
+                        if (serverRole.equals("master")) {
+                            for (OutputStream replicaStreams : replicaOuputStreams) {
+                                replicaStreams.write(("*3\r\n$3\r\nSET\r\n$" + String.valueOf(key.length())
+                                        + "\r\n" + key + "\r\n$" + String.valueOf(value.length()) + "\r\n" + value + "\r\n").getBytes());
+                            }
                         }
-                        map.put(key, new String[] { value, "", "" });
+                        map.put(key, new String[]{value, "", ""});
 
                     }
                 } else if (content.equalsIgnoreCase("get")) {
