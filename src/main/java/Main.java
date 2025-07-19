@@ -4,10 +4,12 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.lang.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HexFormat;
 
@@ -68,10 +70,10 @@ public class Main {
                 }
                 serverSocket = new ServerSocket(port);
                 serverSocket.setReuseAddress(true);
-                
+                ArrayList<OutputStream> replicaOutputStreams = new ArrayList<>();
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket, args, "master"));
+                    Thread threads = new Thread(() -> processClient(clientSocket,replicaOutputStreams, args, "master"));
                     threads.start();
                 }
             }
@@ -79,7 +81,7 @@ public class Main {
             System.out.println(e.getMessage());
         }
     }
-    public static void processClient(Socket clientSocket,String args[], String serverRole) {
+    public static void processClient(Socket clientSocket,ArrayList<OutputStream> replicaOuputStreams,String args[], String serverRole) {
         HashMap<String,String[]> map = new HashMap<>();
         HashMap<String,String[]> rdbMap = new HashMap<>();
         
@@ -120,6 +122,10 @@ public class Main {
                         map.put(key, new String[] { value, String.valueOf(curTime), clientInput.readLine() });
                         System.out.println(map.get(key));
                     } else {
+                        for(OutputStream replicaStreams: replicaOuputStreams) {
+                            replicaStreams.write(("*3\r\n$3\r\nSET\r\n$"+String.valueOf(key.length())+
+                            "\r\n"+key+"\r\n$"+String.valueOf(value.length())+"\r\n"+value+"\r\n").getBytes());
+                        }
                         map.put(key, new String[] { value, "", "" });
 
                     }
@@ -322,10 +328,11 @@ public class Main {
                     clientOutput.flush();
                     byte[] contents = HexFormat.of().parseHex(
         "524544495330303131fa0972656469732d76657205372e322e30fa0a72656469732d62697473c040fa056374696d65c26d08bc65fa08757365642d6d656dc2b0c41000fa08616f662d62617365c000fff06e3bfec0ff5aa2");
-    clientSocket.getOutputStream().write(("$" + contents.length + "\r\n").getBytes());
-    clientSocket.getOutputStream().write(contents);
-    
-                }
+                    clientSocket.getOutputStream().write(("$" + contents.length + "\r\n").getBytes());
+                    clientSocket.getOutputStream().write(contents);
+                    replicaOuputStreams.add(clientSocket.getOutputStream());
+
+                } 
             }
                 
         } catch(IOException e) {
