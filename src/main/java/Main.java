@@ -138,7 +138,7 @@ public class Main {
                     long curTime = System.currentTimeMillis();
                     clientInput.readLine();
                     String key = clientInput.readLine();
-                    
+                    System.out.println(serverRole);
                     //From RDB file 
                     String rdbFile = "";
                     if(args.length == 4) {
