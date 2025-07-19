@@ -21,7 +21,7 @@ public class Main {
         ServerSocket serverSocket = null;
         int port = 6379;
         try {
-            
+        
             if (args.length > 3 && args[2].equals("--replicaof")) {
                 HashMap<String,String[]> map = new HashMap<>();
                 serverSocket = new ServerSocket(Integer.valueOf(args[1]));
@@ -55,7 +55,8 @@ public class Main {
                         masterOutput.flush();
                         
                     }
-                    
+                    Thread handleMaster = new Thread(() -> processClient(masterSocket, map, new ArrayList<>(), args, "slave"));
+                    handleMaster.start();
 
                 }
                 while (true) {
@@ -118,11 +119,17 @@ public class Main {
                     clientOutput.flush();
                     System.out.println(key+" "+value+" "+serverRole);
                     if (serverRole.equals("master")) {
+                       
                         for (OutputStream replicaStreams : replicaOuputStreams) {
-                            replicaStreams.write(("*3\r\n$3\r\nSET\r\n$" + String.valueOf(key.length())
-                                    + "\r\n" + key + "\r\n$" + String.valueOf(value.length()) + "\r\n" + value + "\r\n").getBytes());
+                            BufferedWriter br = new BufferedWriter(new OutputStreamWriter(replicaStreams));
+                            br.write(("*3\r\n$3\r\nSET\r\n$" + String.valueOf(key.length())
+                                    + "\r\n" + key + "\r\n$" + String.valueOf(value.length()) + "\r\n" + value + "\r\n"));
+                            br.flush();
+                            br.close();
+                            
                         }
                     }
+
                     boolean expirySet = clientInput.readLine() != null;
                     
                     System.out.println(expirySet);
@@ -131,9 +138,7 @@ public class Main {
                         map.put(key, new String[] { value, String.valueOf(curTime), clientInput.readLine() });
                         System.out.println(map.get(key));
                     } else {
-
-                        
-
+                        System.out.println(key+"  getting inserted");
                         map.put(key, new String[]{value, "", ""});
 
                     }
@@ -332,6 +337,7 @@ public class Main {
                     clientOutput.write("+OK\r\n");
                     clientOutput.flush();
                 } else if (content.equalsIgnoreCase("psync")) {
+                    System.out.println("Hello");
                     clientInput.readLine();
                     clientInput.readLine();
                     clientOutput.write("+FULLRESYNC 8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb 0\r\n");
