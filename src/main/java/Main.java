@@ -228,6 +228,7 @@ public class Main {
                     }
                     else if (!map.containsKey(key)) {
                         clientOutput.write("$-1\r\n");
+                        System.out.println("sorry");
                         clientOutput.flush();
                     } else {
                         String[] valueRecord = map.get(key);
