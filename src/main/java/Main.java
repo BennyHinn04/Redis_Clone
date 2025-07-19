@@ -227,6 +227,7 @@ public class Main {
                         clientOutput.flush();
                     }
                     else if (!map.containsKey(key)) {
+                        System.out.println(key);
                         clientOutput.write("$-1\r\n");
                         System.out.println("sorry");
                         clientOutput.flush();
