@@ -115,8 +115,7 @@ public class Main {
                     String key = clientInput.readLine();
                     clientInput.readLine();
                     String value = clientInput.readLine();
-                    clientOutput.write("+OK\r\n");
-                    clientOutput.flush();
+                    
                     System.out.println(key+" "+value+" "+serverRole);
                     if (serverRole.equals("master")) {
                        
@@ -129,7 +128,8 @@ public class Main {
                             
                         }
                     }
-
+                    clientOutput.write("+OK\r\n");
+                    clientOutput.flush();
                     boolean expirySet = clientInput.readLine() != null;
                     
                     System.out.println(expirySet);
