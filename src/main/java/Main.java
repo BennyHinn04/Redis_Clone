@@ -114,7 +114,13 @@ public class Main {
                     String value = clientInput.readLine();
                     clientOutput.write("+OK\r\n");
                     clientOutput.flush();
-
+                    System.out.println(key+" "+value+" "+serverRole);
+                    if (serverRole.equals("master")) {
+                        for (OutputStream replicaStreams : replicaOuputStreams) {
+                            replicaStreams.write(("*3\r\n$3\r\nSET\r\n$" + String.valueOf(key.length())
+                                    + "\r\n" + key + "\r\n$" + String.valueOf(value.length()) + "\r\n" + value + "\r\n").getBytes());
+                        }
+                    }
                     boolean expirySet = clientInput.readLine() != null;
 
                     if (expirySet && clientInput.readLine().equalsIgnoreCase("px")) {
@@ -122,13 +128,8 @@ public class Main {
                         map.put(key, new String[] { value, String.valueOf(curTime), clientInput.readLine() });
                         System.out.println(map.get(key));
                     } else {
-                        if (serverRole.equals("master")) {
-                            for (OutputStream replicaStreams : replicaOuputStreams) {
-                                replicaStreams.write(("*3\r\n$3\r\nSET\r\n$" + String.valueOf(key.length())
-                                        + "\r\n" + key + "\r\n$" + String.valueOf(value.length()) + "\r\n" + value + "\r\n").getBytes());
-                            }
-                        }
-                        System.out.println(key+" "+value+" "+serverRole);
+                        
+                        
 
                         map.put(key, new String[]{value, "", ""});
 
