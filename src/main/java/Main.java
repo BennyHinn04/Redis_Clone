@@ -267,7 +267,7 @@ public class Main {
                         String dirName = args[1];
                         String dbFileName = args[3];
 
-                        String command = args[2];
+                        String command = params[2];
                         if (command.equals("dir")) {
                             clientOutput.write("*2\r\n$3\r\ndir\r\n"
                                     + "$" + String.valueOf(dirName.length()) + "\r\n" + dirName + "\r\n");
