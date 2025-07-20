@@ -130,7 +130,6 @@ public class Main {
 
                     } else if (params[0].equalsIgnoreCase("echo")) {
 
-                        String numBytes = clientInput.readLine();
                         System.out.println(params[1]);
                         clientOutput.write("$" + String.valueOf(params[1]) + "\r\n" + params[1] + "\r\n");
                         clientOutput.flush();
