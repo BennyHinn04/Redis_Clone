@@ -131,7 +131,7 @@ public class Main {
                     } else if (params[0].equalsIgnoreCase("echo")) {
 
                         System.out.println(params[1]);
-                        clientOutput.write("$" + String.valueOf(params[1]) + "\r\n" + params[1] + "\r\n");
+                        clientOutput.write("$" + String.valueOf(params[1].length()) + "\r\n" + params[1] + "\r\n");
                         clientOutput.flush();
 
                     } else if (params[0].equalsIgnoreCase("set")) {
