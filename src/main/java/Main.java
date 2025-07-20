@@ -287,6 +287,7 @@ public class Main {
 
                         String result = "";
                         if (file.exists()) {
+                            System.out.println("hello");
                             long totalBits = file.length();
 
                             FileInputStream fis = new FileInputStream(file);
