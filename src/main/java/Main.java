@@ -283,7 +283,6 @@ public class Main {
                         }
                         File file = new File(fileName);
                         System.out.println(fileName);
-                        clientInput.readLine();
 
                         String result = "";
                         if (file.exists()) {
