@@ -52,7 +52,15 @@ public class Main {
                     if(reply.equals("+OK")) {
                         masterOutput.write("*3\r\n$5\r\nPSYNC\r\n$1\r\n?\r\n$2\r\n-1\r\n");
                         masterOutput.flush();
-                        
+                        masterInput.readLine();
+                    }
+                    String curLine = masterInput.readLine();
+                    if(curLine.startsWith("$")) {
+                        int rdbLength = Integer.valueOf(curLine.substring(1));
+                        System.out.println(rdbLength);
+                        for(int i = 0;i<rdbLength-1;i++) {
+                            System.out.print(masterInput.read());
+                        }
                     }
                     Thread handleMaster = new Thread(() -> processClient(masterSocket, map, new ArrayList<>(), args, "slave"));
                     handleMaster.start();
@@ -96,10 +104,12 @@ public class Main {
             String content;
             
             while ((content = clientInput.readLine()) != null) {
+                System.out.println(content);
                 int commandParams = -1;
 
                 String[] params = new String[1];
                 if (content.charAt(0) == '*') {
+                    System.out.println("hello");
                     commandParams = Integer.valueOf(content.substring(1));
 
                     params = new String[commandParams];
@@ -111,222 +121,226 @@ public class Main {
 
                         params[i] = curStr;
                     }
-                }
 
-                if (params[0].equalsIgnoreCase("ping")) {
+                    System.out.println(params[0]);
+                    if (params[0].equalsIgnoreCase("ping")) {
 
-                    clientOutput.write("+PONG\r\n");
-                    clientOutput.flush();
+                        clientOutput.write("+PONG\r\n");
+                        clientOutput.flush();
 
-                } else if (params[0].equalsIgnoreCase("echo")) {
+                    } else if (params[0].equalsIgnoreCase("echo")) {
 
-                    String numBytes = clientInput.readLine();
+                        String numBytes = clientInput.readLine();
 
-                    clientOutput.write("$"+String.valueOf(params[1])+"\r\n"+params[1]+"\r\n");
-                    clientOutput.flush();
+                        clientOutput.write("$" + String.valueOf(params[1]) + "\r\n" + params[1] + "\r\n");
+                        clientOutput.flush();
 
-                } else if (params[0].equalsIgnoreCase("set")) {
-                    long curTime = System.currentTimeMillis();
+                    } else if (params[0].equalsIgnoreCase("set")) {
+                        long curTime = System.currentTimeMillis();
 
-                    String key = params[1];
-                    String value = params[2];
-                    System.out.println(key+" "+value);
-                    if (serverRole.equals("master")) {
-                        
-                        for (OutputStream replicaStreams : replicaOutputStreams) {
-                            BufferedWriter br = new BufferedWriter(new OutputStreamWriter(replicaStreams));
-                            br.write(("*3\r\n$3\r\nSET\r\n$" + String.valueOf(key.length())
-                                    + "\r\n" + key + "\r\n$" + String.valueOf(value.length()) + "\r\n" + value + "\r\n"));
-                            br.flush();
-                            br.close();
-                            
-                        }
-                    }
-                    
-                    if(params.length > 3) {
-                        map.put(key, new String[] { value, String.valueOf(curTime), params[params.length-1]});
-                    } else {
-                        System.out.println("Inserting");
-                        map.put(key, new String[] {value, "", ""});
-                    }
+                        String key = params[1];
+                        String value = params[2];
+                        System.out.println(key + " " + value);
+                        if (serverRole.equals("master")) {
 
-                } else if (params[0].equalsIgnoreCase("get")) {
-                    long curTime = System.currentTimeMillis();
-                    String key = params[1];
-                    String rdbFile = "";
-                    if(args.length == 4 && !args[0].equals("--port")) {
-                        rdbFile = args[1]+"/"+args[3];
-                    }
-                    if (!rdbFile.isEmpty()) {
-                        File file = new File(rdbFile);
-                        long totalBits = file.length();
-                        FileInputStream fis = new FileInputStream(file);
-                        int bit;
-                        String result = "";
-                        int count = 0;
-                        String curWord = "";
-                        int wordCount = 0;
-                        String keyString = "";
-                        boolean valid = false;
-                        long expiryTime = -1;
-                        while ((bit = fis.read()) != -1) {
-                            if (count >= 45 && count <= totalBits - 9) {
-                                char c = (char) bit;
-                                if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
-                                    if (valid) {
-                                        wordCount++;
-                                        if (wordCount % 2 == 1) {
-                                            keyString = curWord;
-                                        } else {
-                                            String[] record = new String[2];
-                                            record[0] = curWord;
-                                            if (expiryTime != -1) {
-                                                record[1] = String.valueOf(expiryTime);
-                                            } else {
-                                                record[1] = "";
-                                            }
-                                            expiryTime = -1;
-                                            System.out.println("record " + record[1]);
-                                            rdbMap.put(keyString, record);
-                                            System.out.println("Inserting " + " " + keyString + " " + record[1]);
-                                        }
-                                        curWord = "";
-                                    }
-                                    valid = false;
-                                    if (bit == 252) {
-                                        int[] buffer = new int[8];
-                                        for (int i = 0; i < 8; i++) {
-                                            buffer[i] = fis.read();
-                                            count++;
-                                        }
-                                        long value = 0;
-                                        for (int i = buffer.length - 1; i >= 0; i--) {
-                                            value = (value << 8) | (buffer[i] & 0xFF);
-                                        }
-                                        expiryTime = value;
-                                        System.out.println(value + " " + count);
-                                    }
-                                } else {
-                                    valid = true;
-                                    curWord += (char) bit;
-                                }
+                            for (OutputStream replicaStreams : replicaOutputStreams) {
+                                BufferedWriter br = new BufferedWriter(new OutputStreamWriter(replicaStreams));
+                                br.write(("*3\r\n$3\r\nSET\r\n$" + String.valueOf(key.length())
+                                        + "\r\n" + key + "\r\n$" + String.valueOf(value.length()) + "\r\n" + value + "\r\n"));
+                                br.flush();
+
                             }
-                            count++;
                         }
-                        System.out.println(key);
-                        String[] retrievedRecord = rdbMap.get(key);
 
-                        if (retrievedRecord[1].isEmpty()) {
-                            clientOutput.write(
-                                    "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n"); 
-                        }else {
-                            long curGetTime = System.currentTimeMillis();
-                            long curExpiryTime = Long.valueOf(retrievedRecord[1]);
-                            System.out.println(curGetTime + " " + curExpiryTime + " " + key);
-                            if (curGetTime <= curExpiryTime) {
+                        if (params.length > 3) {
+                            map.put(key, new String[]{value, String.valueOf(curTime), params[params.length - 1]});
+                        } else {
+                            System.out.println("Inserting");
+                            map.put(key, new String[]{value, "", ""});
+                        }
+                        clientOutput.write("+OK\r\n");
+                        clientOutput.flush();
+
+                    } else if (params[0].equalsIgnoreCase("get")) {
+                        long curTime = System.currentTimeMillis();
+                        String key = params[1];
+                        String rdbFile = "";
+                        if (args.length == 4 && !args[0].equals("--port")) {
+                            rdbFile = args[1] + "/" + args[3];
+                        }
+                        if (!rdbFile.isEmpty()) {
+                            File file = new File(rdbFile);
+                            long totalBits = file.length();
+                            FileInputStream fis = new FileInputStream(file);
+                            int bit;
+                            String result = "";
+                            int count = 0;
+                            String curWord = "";
+                            int wordCount = 0;
+                            String keyString = "";
+                            boolean valid = false;
+                            long expiryTime = -1;
+                            while ((bit = fis.read()) != -1) {
+                                if (count >= 45 && count <= totalBits - 9) {
+                                    char c = (char) bit;
+                                    if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
+                                        if (valid) {
+                                            wordCount++;
+                                            if (wordCount % 2 == 1) {
+                                                keyString = curWord;
+                                            } else {
+                                                String[] record = new String[2];
+                                                record[0] = curWord;
+                                                if (expiryTime != -1) {
+                                                    record[1] = String.valueOf(expiryTime);
+                                                } else {
+                                                    record[1] = "";
+                                                }
+                                                expiryTime = -1;
+                                                System.out.println("record " + record[1]);
+                                                rdbMap.put(keyString, record);
+                                                System.out.println("Inserting " + " " + keyString + " " + record[1]);
+                                            }
+                                            curWord = "";
+                                        }
+                                        valid = false;
+                                        if (bit == 252) {
+                                            int[] buffer = new int[8];
+                                            for (int i = 0; i < 8; i++) {
+                                                buffer[i] = fis.read();
+                                                count++;
+                                            }
+                                            long value = 0;
+                                            for (int i = buffer.length - 1; i >= 0; i--) {
+                                                value = (value << 8) | (buffer[i] & 0xFF);
+                                            }
+                                            expiryTime = value;
+                                            System.out.println(value + " " + count);
+                                        }
+                                    } else {
+                                        valid = true;
+                                        curWord += (char) bit;
+                                    }
+                                }
+                                count++;
+                            }
+                            System.out.println(key);
+                            String[] retrievedRecord = rdbMap.get(key);
+
+                            if (retrievedRecord[1].isEmpty()) {
                                 clientOutput.write(
                                         "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
                             } else {
-                                clientOutput.write("$-1\r\n");
-                            }
-                        }
-                        clientOutput.flush();
-                    } else if (!map.containsKey(key)) {
-                        System.out.println(key);
-                        clientOutput.write("$-1\r\n");
-                        System.out.println("sorry");
-                        clientOutput.flush();
-                    } else {
-                        String[] valueRecord = map.get(key);
-                        System.out.print(valueRecord[0]);
-                        if (valueRecord[1].equals("")) {
-                            clientOutput.write("$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n"); 
-                        }else {
-                            long expiryTime = curTime - Long.valueOf(valueRecord[1]);
-                            if (expiryTime > Long.valueOf(valueRecord[2])) {
-                                clientOutput.write("$-1\r\n");
-                            } else {
-                                clientOutput.write("$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n");
-                            }
-                        }
-                        clientOutput.flush();
-                    }
-                } else if (params[0].equalsIgnoreCase("config")) {
-                    
-                    String dirName = args[1];
-                    String dbFileName = args[3];
-                    
-                    String command = args[2];
-                    if (command.equals("dir")) {
-                        clientOutput.write("*2\r\n$3\r\ndir\r\n" +
-                                "$" + String.valueOf(dirName.length()) + "\r\n" + dirName + "\r\n");
-                        clientOutput.flush();
-                    } else if (command.equals("dbfilename")) {
-                        clientOutput.write("*2\r\n$10\r\ndbfilename\r\n" +
-                                "$" + String.valueOf(dbFileName.length()) + "\r\n" + dbFileName + "\r\n");
-                        clientOutput.flush();
-                    }
-                } else if (params[0].equalsIgnoreCase("keys")) {
-                    if (fileName.isEmpty()) {
-                        fileName = args[1] + "/" + args[3];
-                    }
-                    File file = new File(fileName);
-                    System.out.println(fileName);
-                    clientInput.readLine();
-
-                    String result = "";
-                    if (file.exists()) {
-                        long totalBits = file.length();
-
-                        FileInputStream fis = new FileInputStream(file);
-                        int bit;
-                        int count = 0;
-                        String key = "";
-                        int wordCount = 0;
-                        boolean valid = false;
-                        while ((bit = fis.read()) != -1) {
-                            if (count >= 47 && count <= totalBits - 9) {
-                                char c = (char) bit;
-                                if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
-                                    if (valid) {
-                                        wordCount++;
-                                        if (wordCount % 2 == 1) {
-                                            result += "$" + key.length() + "\r\n" + key + "\r\n";
-                                            System.out.println(key);
-                                        }
-                                        key = "";
-                                    }
-                                    valid = false;
+                                long curGetTime = System.currentTimeMillis();
+                                long curExpiryTime = Long.valueOf(retrievedRecord[1]);
+                                System.out.println(curGetTime + " " + curExpiryTime + " " + key);
+                                if (curGetTime <= curExpiryTime) {
+                                    clientOutput.write(
+                                            "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
                                 } else {
-                                    valid = true;
-                                    key += (char) bit;
+                                    clientOutput.write("$-1\r\n");
                                 }
                             }
-                            count++;
+                            clientOutput.flush();
+                        } else if (!map.containsKey(key)) {
+                            System.out.println(key);
+                            clientOutput.write("$-1\r\n");
+                            System.out.println("sorry");
+                            clientOutput.flush();
+                        } else {
+                            String[] valueRecord = map.get(key);
+                            System.out.print(valueRecord[0]);
+                            if (valueRecord[1].equals("")) {
+                                clientOutput.write("$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n");
+                            } else {
+                                long expiryTime = curTime - Long.valueOf(valueRecord[1]);
+                                if (expiryTime > Long.valueOf(valueRecord[2])) {
+                                    clientOutput.write("$-1\r\n");
+                                } else {
+                                    clientOutput.write("$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n");
+                                }
+                            }
+                            clientOutput.flush();
                         }
-                        System.out.println(key);
-                        clientOutput.write(
-                                "*" + String.valueOf(wordCount / 2) + "\r\n" + result);
+                    } else if (params[0].equalsIgnoreCase("config")) {
+
+                        String dirName = args[1];
+                        String dbFileName = args[3];
+
+                        String command = args[2];
+                        if (command.equals("dir")) {
+                            clientOutput.write("*2\r\n$3\r\ndir\r\n"
+                                    + "$" + String.valueOf(dirName.length()) + "\r\n" + dirName + "\r\n");
+                            clientOutput.flush();
+                        } else if (command.equals("dbfilename")) {
+                            clientOutput.write("*2\r\n$10\r\ndbfilename\r\n"
+                                    + "$" + String.valueOf(dbFileName.length()) + "\r\n" + dbFileName + "\r\n");
+                            clientOutput.flush();
+                        }
+                    } else if (params[0].equalsIgnoreCase("keys")) {
+                        if (fileName.isEmpty()) {
+                            fileName = args[1] + "/" + args[3];
+                        }
+                        File file = new File(fileName);
+                        System.out.println(fileName);
+                        clientInput.readLine();
+
+                        String result = "";
+                        if (file.exists()) {
+                            long totalBits = file.length();
+
+                            FileInputStream fis = new FileInputStream(file);
+                            int bit;
+                            int count = 0;
+                            String key = "";
+                            int wordCount = 0;
+                            boolean valid = false;
+                            while ((bit = fis.read()) != -1) {
+                                if (count >= 47 && count <= totalBits - 9) {
+                                    char c = (char) bit;
+                                    if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
+                                        if (valid) {
+                                            wordCount++;
+                                            if (wordCount % 2 == 1) {
+                                                result += "$" + key.length() + "\r\n" + key + "\r\n";
+                                                System.out.println(key);
+                                            }
+                                            key = "";
+                                        }
+                                        valid = false;
+                                    } else {
+                                        valid = true;
+                                        key += (char) bit;
+                                    }
+                                }
+                                count++;
+                            }
+                            System.out.println(key);
+                            clientOutput.write(
+                                    "*" + String.valueOf(wordCount / 2) + "\r\n" + result);
+                            clientOutput.flush();
+                        } else {
+                            System.out.println("No such file exists");
+                        }
+                    } else if (params[0].equalsIgnoreCase("info")) {
+                        if (params[1].equals("replication")) {
+                            clientOutput.write("$" + String.valueOf(83 + serverRole.length()) + "\r\n" + "master_replid:8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb" + "\r\n" + "master_repl_offset:0" + "\r\n" + "role:" + serverRole + "\r\n");
+                            clientOutput.flush();
+                        }
+                    } else if (params[0].equalsIgnoreCase("replconf")) {
+                        clientOutput.write("+OK\r\n");
                         clientOutput.flush();
-                    } else {
-                        System.out.println("No such file exists");
-                    }
-                } else if (params[0].equalsIgnoreCase("info")) {
-                    if (params[1].equals("replication")) {
-                        clientOutput.write("$" + String.valueOf(83+serverRole.length()) + "\r\n" + "master_replid:8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb" + "\r\n" + "master_repl_offset:0" + "\r\n" + "role:"+serverRole+"\r\n");
+                    } else if (params[0].equalsIgnoreCase("psync")) {
+                        clientOutput.write("+FULLRESYNC 8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb 0\r\n");
                         clientOutput.flush();
+                        byte[] contents = HexFormat.of().parseHex(
+                                "524544495330303131fa0972656469732d76657205372e322e30fa0a72656469732d62697473c040fa056374696d65c26d08bc65fa08757365642d6d656dc2b0c41000fa08616f662d62617365c000fff06e3bfec0ff5aa2");
+                        clientSocket.getOutputStream().write(("$" + contents.length + "\r\n").getBytes());
+                        clientSocket.getOutputStream().write(contents);
+                        clientSocket.getOutputStream().flush();
+                        replicaOutputStreams.add(clientSocket.getOutputStream());
+                    
                     }
-                } else if (params[0].equalsIgnoreCase("replconf")) {
-                    clientOutput.write("+OK\r\n");
-                    clientOutput.flush();
-                } else if (params[0].equalsIgnoreCase("psync")) {
-                    clientOutput.write("+FULLRESYNC 8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb 0\r\n");
-                    clientOutput.flush();
-                    byte[] contents = HexFormat.of().parseHex(
-        "524544495330303131fa0972656469732d76657205372e322e30fa0a72656469732d62697473c040fa056374696d65c26d08bc65fa08757365642d6d656dc2b0c41000fa08616f662d62617365c000fff06e3bfec0ff5aa2");
-                    clientSocket.getOutputStream().write(("$" + contents.length + "\r\n").getBytes());
-                    clientSocket.getOutputStream().write(contents);
-                    replicaOutputStreams.add(clientSocket.getOutputStream());
                 }
             }
             
