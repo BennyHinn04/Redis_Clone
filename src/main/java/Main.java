@@ -289,7 +289,7 @@ public class Main {
                         if (file.exists()) {
                             System.out.println("hello");
                             long totalBits = file.length();
-
+                            System.out.println(totalBits);
                             FileInputStream fis = new FileInputStream(file);
                             int bit;
                             int count = 0;
@@ -297,7 +297,7 @@ public class Main {
                             int wordCount = 0;
                             boolean valid = false;
                             while ((bit = fis.read()) != -1) {
-                                if (count >= 47 && count <= totalBits - 9) {
+                                if (count >= 47 && (count <= totalBits - 9)) {
                                     char c = (char) bit;
                                     if ((bit < 65 || bit > 90) && (bit < 97 || bit > 122)) {
                                         if (valid) {
@@ -316,7 +316,7 @@ public class Main {
                                 }
                                 count++;
                             }
-                            System.out.println(key);
+                            System.out.println(result);
                             clientOutput.write(
                                     "*" + String.valueOf(wordCount / 2) + "\r\n" + result);
                             clientOutput.flush();
