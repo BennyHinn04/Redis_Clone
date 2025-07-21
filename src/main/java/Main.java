@@ -59,8 +59,15 @@ public class Main {
                         int rdbLength = Integer.valueOf(curLine.substring(1));
                         System.out.println(rdbLength);
                         for(int i = 0;i<rdbLength-1;i++) {
-                            System.out.print(masterInput.read());
+                            System.out.print(masterInput.read()+" ");
                         }
+                    }
+                    String command = masterInput.readLine();
+                    if(command.equalsIgnoreCase("replconf")) {
+                        masterInput.readLine();
+                        masterInput.readLine();
+                        masterOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$1\r\n0\r\n");
+                        masterOutput.flush();
                     }
                     Thread handleMaster = new Thread(() -> processClient(masterSocket, map, new ArrayList<>(), args, "slave"));
                     handleMaster.start();
@@ -338,7 +345,7 @@ public class Main {
                         clientSocket.getOutputStream().write(contents);
                         clientSocket.getOutputStream().flush();
                         replicaOutputStreams.add(clientSocket.getOutputStream());
-                    
+                        
                     }
                 }
             }
