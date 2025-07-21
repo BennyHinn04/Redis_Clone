@@ -374,9 +374,7 @@ public class Main {
                             replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
                             replicaStream.flush();
                         }
-                        while(System.currentTimeMillis()<(curTime+Integer.valueOf(params[2]))) {
-                            
-                        }
+                        
                         System.out.println(System.currentTimeMillis()+" Time");
                         int acknowledged = 0;
                         for(BufferedReader replicaInputReader:replicaInputReaders) {
