@@ -60,7 +60,7 @@ public class Main {
                         int rdbLength = Integer.valueOf(curLine.substring(1));
                         System.out.println(rdbLength);
                         for(int i = 0;i<rdbLength-1;i++) {
-                            masterInput.read();
+                            System.out.println(masterInput.read()+" ");
                         }
                     }
                     Thread handleMaster = new Thread(() -> processClient(masterSocket, map, new ArrayList<>(), args, "slave"));
