@@ -60,20 +60,8 @@ public class Main {
                         int rdbLength = Integer.valueOf(curLine.substring(1));
                         System.out.println(rdbLength);
                         for(int i = 0;i<rdbLength-1;i++) {
-                            System.out.print("["+masterInput.read()+" "+i+"] ");
+                            masterInput.read();
                         }
-                    }
-                    String command = masterInput.readLine();
-                    int length = Integer.valueOf(command.substring(1));
-                    String[] params = new String[length];
-                    System.out.println(length);
-                    for(int i = 0;i<length;i++) {
-                        String paramLength = masterInput.readLine();
-                        params[i] = masterInput.readLine();
-                    }
-                    if(params[0].equalsIgnoreCase("replconf")) {
-                        masterOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$1\r\n0\r\n");
-                        masterOutput.flush();
                     }
                     Thread handleMaster = new Thread(() -> processClient(masterSocket, map, new ArrayList<>(), args, "slave"));
                     handleMaster.start();
@@ -340,7 +328,15 @@ public class Main {
                             clientOutput.flush();
                         }
                     } else if (params[0].equalsIgnoreCase("replconf")) {
-                        clientOutput.write("+OK\r\n");
+                        if(params[1].equalsIgnoreCase("listening-port") && serverRole.equals("master")) {
+                            clientOutput.write("+OK\r\n");
+                        }
+                        else if (params[1].equalsIgnoreCase("capa") && serverRole.equals("master")) {
+                            clientOutput.write("+OK\r\n");
+                        }
+                        else if (params[1].equalsIgnoreCase("getack") && serverRole.equals("slave")) {
+                            clientOutput.write("+OK\r\n");
+                        }
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("psync")) {
                         clientOutput.write("+FULLRESYNC 8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb 0\r\n");
