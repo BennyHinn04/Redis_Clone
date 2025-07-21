@@ -106,6 +106,7 @@ public class Main {
 
             String content;
             System.out.println("yo bois");
+            System.out.println(clientInput.readLine());
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
                 int commandParams = -1;
