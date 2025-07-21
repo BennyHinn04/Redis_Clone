@@ -368,25 +368,34 @@ public class Main {
                         replicaOutputStreams.add(clientSocket.getOutputStream());
                         
                     } else if (params[0].equalsIgnoreCase("wait")) {
-                        long curTime = System.currentTimeMillis();
-                        System.out.println(curTime+" Time");
+                        long startTime = System.currentTimeMillis();
+                        long timeout = Integer.valueOf(params[2]);
+                        //System.out.println(curTime+" Time");
                         for(OutputStream replicaStream:replicaOutputStreams) {
                             replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
                             replicaStream.flush();
                             System.out.println(System.currentTimeMillis());
                         }
                         int acknowledged = 0;
-                        while(System.currentTimeMillis()<= (curTime + Integer.valueOf(params[2]))) {
-
-                        }
-                        System.out.println(System.currentTimeMillis()+" Time");
-                        for(BufferedReader replicaInputReader:replicaInputReaders) {
-                            System.out.println("hello");
-                            if (replicaInputReader.ready()) {
-                                acknowledged++;
-                                System.out.println("i m inside");
+                        while (System.currentTimeMillis() - startTime < timeout) {
+                            for (BufferedReader replicaInputReader : replicaInputReaders) {
+                                if (replicaInputReader.ready()) {
+                                    String line = replicaInputReader.readLine();
+                                    if (line != null && line.startsWith("*")) {
+                                        int argCount = Integer.parseInt(line.substring(1));
+                                        String[] parts = new String[argCount];
+                                        for (int i = 0; i < argCount; i++) {
+                                            String lenLine = replicaInputReader.readLine(); // like $8
+                                            String contentLine = replicaInputReader.readLine(); // like "REPLCONF"
+                                            parts[i] = contentLine;
+                                        }
+                                        // Validate the message
+                                        if (parts.length == 3 && parts[0].equals("REPLCONF") && parts[1].equals("ACK")) {
+                                            acknowledged++;
+                                        }
+                                    }
+                                }
                             }
-
                         }
                         System.out.println(acknowledged+" acknow");
                         clientOutput.write(":"+acknowledged+"\r\n");
