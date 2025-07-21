@@ -64,6 +64,7 @@ public class Main {
                         }
                     }
                     String command = masterInput.readLine();
+                    System.out.println(command+" H");
                     if(command.equalsIgnoreCase("replconf")) {
                         masterInput.readLine();
                         masterInput.readLine();
