@@ -337,7 +337,7 @@ public class Main {
                             clientOutput.write("+OK\r\n");
                         }
                         else if (params[1].equalsIgnoreCase("getack") && serverRole.equals("slave")) {
-                            clientOutput.write("+OK\r\n");
+                            clientOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$1\r\n0\r\n");
                         }
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("psync")) {
