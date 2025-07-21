@@ -64,8 +64,13 @@ public class Main {
                         }
                     }
                     String command = masterInput.readLine();
-                    System.out.println(command+" H");
-                    if(command.equalsIgnoreCase("replconf")) {
+                    int length = Integer.valueOf(command.substring(1));
+                    String[] params = new String[length];
+                    for(int i = 0;i<length;i++) {
+                        String paramLength = masterInput.readLine();
+                        params[i] = masterInput.readLine();
+                    }
+                    if(params[0].equals("replconf")) {
                         masterInput.readLine();
                         masterInput.readLine();
                         masterOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$1\r\n0\r\n");
