@@ -384,6 +384,7 @@ public class Main {
                                 acknowledged++;
 
                         }
+                        System.out.println(acknowledged);
                         clientOutput.write(":"+acknowledged+"\r\n");
                         clientOutput.flush();
                         
