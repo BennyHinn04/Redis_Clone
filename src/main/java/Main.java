@@ -60,7 +60,7 @@ public class Main {
                         int rdbLength = Integer.valueOf(curLine.substring(1));
                         System.out.println(rdbLength);
                         for(int i = 0;i<rdbLength-1;i++) {
-                            System.out.println(masterInput.read()+" ");
+                            masterInput.read();
                         }
                     }
                     Thread handleMaster = new Thread(() -> processClient(masterSocket, map, new ArrayList<>(), args, "slave"));
@@ -103,7 +103,7 @@ public class Main {
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
             String content;
-            
+            System.out.println("yo bois");
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
                 int commandParams = -1;
