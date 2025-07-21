@@ -135,9 +135,10 @@ public class Main {
                     System.out.println(offset);
                     System.out.println(params[0]);
                     if (params[0].equalsIgnoreCase("ping")) {
-
-                        clientOutput.write("+PONG\r\n");
-                        clientOutput.flush();
+                        if (serverRole.equals("master")) {
+                            clientOutput.write("+PONG\r\n");
+                            clientOutput.flush();
+                        }
 
                     } else if (params[0].equalsIgnoreCase("echo")) {
 
