@@ -368,6 +368,7 @@ public class Main {
                         
                     } else if (params[0].equalsIgnoreCase("wait")) {
                         long curTime = System.currentTimeMillis();
+                        System.out.println(curTime+" Time");
                         for(OutputStream replicaStream:replicaOutputStreams) {
                             replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
                             replicaStream.flush();
@@ -375,6 +376,7 @@ public class Main {
                         while(System.currentTimeMillis()<(curTime+Integer.valueOf(params[2]))) {
                             
                         }
+                        System.out.println(System.currentTimeMillis()+" Time");
                         int acknowledged = 0;
                         for(InputStream replicaInputStream:replicaInputStreams) {
                             if (replicaInputStream.available() > 0)
