@@ -58,8 +58,8 @@ public class Main {
                     if(curLine.startsWith("$")) {
                         int rdbLength = Integer.valueOf(curLine.substring(1));
                         System.out.println(rdbLength);
-                        for(int i = 0;i<rdbLength;i++) {
-                            System.out.print(masterInput.read()+" ");
+                        for(int i = 0;i<rdbLength-1;i++) {
+                            System.out.print("["+masterInput.read()+" "+i+"] ");
                         }
                     }
                     String command = masterInput.readLine();
