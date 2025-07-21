@@ -63,6 +63,7 @@ public class Main {
                             masterInput.read();
                         }
                     }
+                    System.out.println(masterInput.readLine());
                     Thread handleMaster = new Thread(() -> processClient(masterSocket, map, new ArrayList<>(), args, "slave"));
                     handleMaster.start();
 
@@ -87,6 +88,7 @@ public class Main {
                     Thread threads = new Thread(() -> processClient(clientSocket,map,replicaOutputStreams, args, "master"));
                     threads.start();
                 }
+                
             }
         } catch(IOException e) {
             System.out.println(e.getMessage());
