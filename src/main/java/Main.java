@@ -169,8 +169,10 @@ public class Main {
                             System.out.println("Inserting");
                             map.put(key, new String[]{value, "", ""});
                         }
-                        clientOutput.write("+OK\r\n");
-                        clientOutput.flush();
+                        if (serverRole.equals("master")) {
+                            clientOutput.write("+OK\r\n");
+                            clientOutput.flush();
+                        }
 
                     } else if (params[0].equalsIgnoreCase("get")) {
                         long curTime = System.currentTimeMillis();
