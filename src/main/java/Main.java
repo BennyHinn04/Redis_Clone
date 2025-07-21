@@ -373,6 +373,7 @@ public class Main {
                         for(OutputStream replicaStream:replicaOutputStreams) {
                             replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
                             replicaStream.flush();
+                            System.out.println(System.currentTimeMillis());
                         }
                         int acknowledged = 0;
                         
