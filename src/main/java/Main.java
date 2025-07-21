@@ -4,6 +4,7 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -65,14 +66,14 @@ public class Main {
                             masterInput.read();
                         }
                     }
-                    Thread handleMaster = new Thread(() -> processClient(masterSocket,masterInput,map, new ArrayList<>(), args, "slave"));
+                    Thread handleMaster = new Thread(() -> processClient(masterSocket,masterInput,map, new ArrayList<>(),new ArrayList<>(), args, "slave"));
                     handleMaster.start();
 
                 }
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
                     BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                    Thread threads = new Thread(() -> processClient(clientSocket,br,map,new ArrayList<>(), args,"slave"));
+                    Thread threads = new Thread(() -> processClient(clientSocket,br,map,new ArrayList<>(),new ArrayList<>(), args,"slave"));
                     threads.start();
                 }
             } else {
@@ -85,10 +86,11 @@ public class Main {
                 serverSocket = new ServerSocket(port);
                 serverSocket.setReuseAddress(true);
                 ArrayList<OutputStream> replicaOutputStreams = new ArrayList<>();
+                ArrayList<InputStream> replicaInputStreams = new ArrayList<>();
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
                     BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                    Thread threads = new Thread(() -> processClient(clientSocket,clientInput,map,replicaOutputStreams, args, "master"));
+                    Thread threads = new Thread(() -> processClient(clientSocket,clientInput,map,replicaOutputStreams,replicaInputStreams, args, "master"));
                     threads.start();
                 }
                 
@@ -97,7 +99,7 @@ public class Main {
             System.out.println(e.getMessage());
         }
     }
-    public static void processClient(Socket clientSocket, BufferedReader clientInput, HashMap<String,String[]> map, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole) {
+    public static void processClient(Socket clientSocket, BufferedReader clientInput, HashMap<String,String[]> map, ArrayList<OutputStream> replicaOutputStreams, ArrayList<InputStream> replicaInputStreams, String[] args, String serverRole) {
         String fileName = "";
 
         HashMap<String,String[]> rdbMap = new HashMap<>();
@@ -370,7 +372,16 @@ public class Main {
                             replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
                             replicaStream.flush();
                         }
-                        clientOutput.write(":"+replicaOutputStreams.size()+"\r\n");
+                        while(System.currentTimeMillis()<(curTime+Integer.valueOf(params[2]))) {
+                            
+                        }
+                        int acknowledged = 0;
+                        for(InputStream replicaInputStream:replicaInputStreams) {
+                            if (replicaInputStream.available() > 0)
+                                acknowledged++;
+
+                        }
+                        clientOutput.write(":"+acknowledged+"\r\n");
                         clientOutput.flush();
                     }
                 }
