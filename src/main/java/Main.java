@@ -374,10 +374,11 @@ public class Main {
                             replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
                             replicaStream.flush();
                         }
+                        int acknowledged = 0;
                         clientOutput.write(":"+acknowledged+"\r\n");
                         clientOutput.flush();
                         System.out.println(System.currentTimeMillis()+" Time");
-                        int acknowledged = 0;
+                        
                         for(BufferedReader replicaInputReader:replicaInputReaders) {
                             System.out.println("hello");
                             if (replicaInputReader.ready())
