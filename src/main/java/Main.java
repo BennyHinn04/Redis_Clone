@@ -63,14 +63,14 @@ public class Main {
                             masterInput.read();
                         }
                     }
-                    System.out.println(masterInput.readLine());
-                    Thread handleMaster = new Thread(() -> processClient(masterSocket, map, new ArrayList<>(), args, "slave"));
+                    Thread handleMaster = new Thread(() -> processClient(masterSocket,masterInput,map, new ArrayList<>(), args, "slave"));
                     handleMaster.start();
 
                 }
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket,map,new ArrayList<>(), args,"slave"));
+                    BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                    Thread threads = new Thread(() -> processClient(clientSocket,br,map,new ArrayList<>(), args,"slave"));
                     threads.start();
                 }
             } else {
@@ -85,7 +85,8 @@ public class Main {
                 ArrayList<OutputStream> replicaOutputStreams = new ArrayList<>();
                 while (true) {
                     Socket clientSocket = serverSocket.accept();
-                    Thread threads = new Thread(() -> processClient(clientSocket,map,replicaOutputStreams, args, "master"));
+                    BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                    Thread threads = new Thread(() -> processClient(clientSocket,clientInput,map,replicaOutputStreams, args, "master"));
                     threads.start();
                 }
                 
@@ -94,19 +95,17 @@ public class Main {
             System.out.println(e.getMessage());
         }
     }
-    public static void processClient(Socket clientSocket, HashMap<String,String[]> map, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole) {
+    public static void processClient(Socket clientSocket, BufferedReader clientInput, HashMap<String,String[]> map, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole) {
         String fileName = "";
 
         HashMap<String,String[]> rdbMap = new HashMap<>();
 
         try {
-            BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
 
             String content;
-            System.out.println("yo bois");
-            System.out.println(clientInput.readLine());
+
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
                 int commandParams = -1;
