@@ -364,6 +364,7 @@ public class Main {
         }
                         clientSocket.getOutputStream().write(contents);
                         clientSocket.getOutputStream().flush();
+                        replicaInputStreams.add(clientSocket.getInputStream());
                         replicaOutputStreams.add(clientSocket.getOutputStream());
                         
                     } else if (params[0].equalsIgnoreCase("wait")) {
