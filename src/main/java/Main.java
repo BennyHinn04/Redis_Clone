@@ -16,6 +16,7 @@ import java.util.HexFormat;
 
 public class Main {
     static int offset = 0;
+    static boolean handshakeComplete = false;
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
         
@@ -118,7 +119,7 @@ public class Main {
                     commandParams = Integer.valueOf(content.substring(1));
 
                     params = new String[commandParams];
-                    if(serverRole.equals("slave")) {
+                    if(serverRole.equals("slave") && handshakeComplete) {
                         offset += content.length()+2;
                     }
                     for (int i = 0; i < commandParams; i++) {
@@ -126,7 +127,7 @@ public class Main {
                         int stringLength = Integer.valueOf(commandLength.substring(1));
 
                         String curStr = clientInput.readLine();
-                        if(serverRole.equals("slave")) {
+                        if(serverRole.equals("slave") && handshakeComplete) {
                             offset += commandLength.length()+curStr.length()+4;
                         }
                         params[i] = curStr;
@@ -362,6 +363,7 @@ public class Main {
                         
                     }
                 }
+                handshakeComplete = true;
             }
             
             
