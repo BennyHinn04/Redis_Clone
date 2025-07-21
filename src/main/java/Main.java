@@ -365,6 +365,11 @@ public class Main {
                         replicaOutputStreams.add(clientSocket.getOutputStream());
                         
                     } else if (params[0].equalsIgnoreCase("wait")) {
+                        long curTime = System.currentTimeMillis();
+                        for(OutputStream replicaStream:replicaOutputStreams) {
+                            replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
+                            replicaStream.flush();
+                        }
                         clientOutput.write(":"+replicaOutputStreams.size()+"\r\n");
                         clientOutput.flush();
                     }
