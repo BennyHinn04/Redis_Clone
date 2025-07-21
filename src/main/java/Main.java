@@ -66,6 +66,7 @@ public class Main {
                     String command = masterInput.readLine();
                     int length = Integer.valueOf(command.substring(1));
                     String[] params = new String[length];
+                    System.out.println(length);
                     for(int i = 0;i<length;i++) {
                         String paramLength = masterInput.readLine();
                         params[i] = masterInput.readLine();
