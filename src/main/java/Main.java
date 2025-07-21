@@ -375,16 +375,17 @@ public class Main {
                             replicaStream.flush();
                         }
                         int acknowledged = 0;
-                        clientOutput.write(":"+acknowledged+"\r\n");
-                        clientOutput.flush();
-                        System.out.println(System.currentTimeMillis()+" Time");
                         
+                        //System.out.println(System.currentTimeMillis()+" Time");
+                        System.out.println("helloppp");
                         for(BufferedReader replicaInputReader:replicaInputReaders) {
                             System.out.println("hello");
                             if (replicaInputReader.ready())
                                 acknowledged++;
 
                         }
+                        clientOutput.write(":"+acknowledged+"\r\n");
+                        clientOutput.flush();
                         
                     }
                 }
