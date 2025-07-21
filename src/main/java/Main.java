@@ -364,6 +364,9 @@ public class Main {
                         clientSocket.getOutputStream().flush();
                         replicaOutputStreams.add(clientSocket.getOutputStream());
                         
+                    } else if (params[0].equalsIgnoreCase("wait")) {
+                        clientOutput.write(":0\r\n");
+                        clientOutput.flush();
                     }
                 }
                 handshakeComplete = true;
