@@ -380,6 +380,7 @@ public class Main {
                         System.out.println(System.currentTimeMillis()+" Time");
                         int acknowledged = 0;
                         for(InputStream replicaInputStream:replicaInputStreams) {
+                            System.out.println("hello");
                             if (replicaInputStream.available() > 0)
                                 acknowledged++;
 
