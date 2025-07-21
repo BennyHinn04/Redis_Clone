@@ -71,8 +71,6 @@ public class Main {
                         params[i] = masterInput.readLine();
                     }
                     if(params[0].equals("replconf")) {
-                        masterInput.readLine();
-                        masterInput.readLine();
                         masterOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$1\r\n0\r\n");
                         masterOutput.flush();
                     }
