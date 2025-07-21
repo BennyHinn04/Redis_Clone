@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.HexFormat;
 
 public class Main {
+    static int offset = 0;
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
         
@@ -112,19 +113,25 @@ public class Main {
 
                 String[] params = new String[1];
                 if (content.charAt(0) == '*') {
+                    
                     System.out.println("hello");
                     commandParams = Integer.valueOf(content.substring(1));
 
                     params = new String[commandParams];
-
+                    if(serverRole.equals("slave")) {
+                        offset += content.length()+2;
+                    }
                     for (int i = 0; i < commandParams; i++) {
-                        int stringLength = Integer.valueOf(clientInput.readLine().substring(1));
+                        String commandLength = clientInput.readLine();
+                        int stringLength = Integer.valueOf(commandLength.substring(1));
 
                         String curStr = clientInput.readLine();
-
+                        if(serverRole.equals("slave")) {
+                            offset += commandLength.length()+curStr.length()+4;
+                        }
                         params[i] = curStr;
                     }
-
+                    System.out.println(offset);
                     System.out.println(params[0]);
                     if (params[0].equalsIgnoreCase("ping")) {
 
@@ -337,7 +344,7 @@ public class Main {
                             clientOutput.write("+OK\r\n");
                         }
                         else if (params[1].equalsIgnoreCase("getack") && serverRole.equals("slave")) {
-                            clientOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$1\r\n0\r\n");
+                            clientOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$"+String.valueOf(offset).length()+"\r\n"+offset+"\r\n");
                         }
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("psync")) {
