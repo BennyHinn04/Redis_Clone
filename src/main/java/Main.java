@@ -376,9 +376,10 @@ public class Main {
                             System.out.println(System.currentTimeMillis());
                         }
                         int acknowledged = 0;
-                        
-                        //System.out.println(System.currentTimeMillis()+" Time");
-                        System.out.println("helloppp");
+                        while(System.currentTimeMillis()<= (curTime + Integer.valueOf(params[2]))) {
+
+                        }
+                        System.out.println(System.currentTimeMillis()+" Time");
                         for(BufferedReader replicaInputReader:replicaInputReaders) {
                             System.out.println("hello");
                             if (replicaInputReader.ready()) {
