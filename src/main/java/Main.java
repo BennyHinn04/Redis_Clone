@@ -365,7 +365,7 @@ public class Main {
                         replicaOutputStreams.add(clientSocket.getOutputStream());
                         
                     } else if (params[0].equalsIgnoreCase("wait")) {
-                        clientOutput.write(":0\r\n");
+                        clientOutput.write(":"+replicaOutputStreams.size()+"\r\n");
                         clientOutput.flush();
                     }
                 }
