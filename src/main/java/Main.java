@@ -381,8 +381,10 @@ public class Main {
                         System.out.println("helloppp");
                         for(BufferedReader replicaInputReader:replicaInputReaders) {
                             System.out.println("hello");
-                            if (replicaInputReader.ready())
+                            if (replicaInputReader.ready()) {
                                 acknowledged++;
+                                System.out.println("i m inside");
+                            }
 
                         }
                         System.out.println(acknowledged);
