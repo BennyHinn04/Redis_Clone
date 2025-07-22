@@ -185,6 +185,15 @@ public class Main {
                         }
                         clientOutput.write(":"+appendList.size()+"\r\n");
                         clientOutput.flush();
+                    } else if (params[0].equalsIgnoreCase("lrange")) {
+                        int startRange = Integer.valueOf(params[1]);
+                        int endRange = Integer.valueOf(params[2]);
+                        String result = "*"+(endRange-startRange+1)+"\r\n";
+                        for(int i = startRange ;i<=endRange;i++) {
+                            result += "$"+appendList.get(i).length()+"\r\n"+appendList.get(i)+"\r\n";
+                        }
+                        clientOutput.write(result);
+                        clientOutput.flush();
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
