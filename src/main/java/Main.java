@@ -83,7 +83,7 @@ public class Main {
             } else {
                
                 
-                HashMap<String,String[]> newMap = new HashMap<>();
+                HashMap<String,String[]> map = new HashMap<>();
                 if(args.length > 0 && args[0].equals("--port")) {
                     port = Integer.valueOf(args[1]);
                 }
@@ -91,9 +91,6 @@ public class Main {
                 serverSocket.setReuseAddress(true);
                 ArrayList<OutputStream> replicaOutputStreams = new ArrayList<>();
                 while (true) {
-
-                    newMap = new HashMap<>();
-                    HashMap<String,String[]> map = newMap;
                     Socket clientSocket = serverSocket.accept();
                     BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                     
