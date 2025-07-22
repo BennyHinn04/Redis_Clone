@@ -241,6 +241,7 @@ public class Main {
                 long curTime = System.currentTimeMillis();
                 String key = params[1];
                 String response = "";
+                System.out.println(fileName+" inside");
                 if (!fileName.isEmpty()) {
                     File file = new File(fileName);
                     long totalBits = file.length();
