@@ -149,7 +149,7 @@ public class Main {
                             result += "*"+String.valueOf(bufferedCommands.size())+"\r\n";
                             System.out.println(respArraySize+" first");
                             while(bufferedCommands.size() > 0) {
-                                System.out.println(result);
+                                //System.out.println(result);
                                 String[] curCommand = bufferedCommands.remove(0);
                                 System.out.println(curCommand[0]);
                                 String returnStr = executeCommand(clientSocket, clientOutput, map, curCommand, rdbMap, replicaOutputStreams, args, serverRole);
@@ -157,7 +157,7 @@ public class Main {
                                 result += returnStr;
                             }
                             System.out.println(respArraySize+" second");
-                            
+                            System.out.println(result);
                             clientOutput.write(result);
                         }  else {
                             clientOutput.write("-ERR EXEC without MULTI\r\n");
