@@ -411,7 +411,8 @@ public class Main {
                         String[] valueRecord = map.get(key);
                         int value = Integer.valueOf(valueRecord[0]);
                         valueRecord[0] = String.valueOf(value+1);
-                
+                        clientOutput.write(":"+(value+1)+"\r\n");
+                        clientOutput.flush();
                     }
                 }
                 handshakeComplete = true;
