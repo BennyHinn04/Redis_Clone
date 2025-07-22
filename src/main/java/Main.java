@@ -337,6 +337,7 @@ public class Main {
                             response = "$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n";
                         }
                     }
+                    System.out.println(response);
                     clientOutput.flush();
                 }
                 return response;
