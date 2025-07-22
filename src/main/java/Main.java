@@ -164,6 +164,7 @@ public class Main {
                         encounteredMulti = false;
                     } else if (encounteredMulti) {
                         bufferedCommands.add(params);
+                        System.out.println(params[0]);
                         clientOutput.write("+QUEUED\r\n");
                         clientOutput.flush();
                     } else {
