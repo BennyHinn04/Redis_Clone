@@ -187,6 +187,7 @@ public class Main {
         String fileName = "";
         if(args.length>3 && args[0].equals("--dir") && args[2].equals("--dbFileName")) {
             fileName = args[1]+"/"+args[3];
+            System.out.println(fileName);
         }
         try {
             if (params[0].equalsIgnoreCase("ping")) {
