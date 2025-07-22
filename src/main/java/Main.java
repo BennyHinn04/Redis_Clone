@@ -442,9 +442,12 @@ public class Main {
                     }
                     int acknowledged = 0;
                     System.out.println(list.size()+" list size "+System.currentTimeMillis());
+                    int count = 0;
                     while (System.currentTimeMillis() - startTime < timeout) {
                         acknowledged = list.size();
+                        if(count<20)
                         System.out.println("inside"+" "+list.size()+" "+acknowledged);
+                        count++;
                     }
                     System.out.println(list.size()+" final "+System.currentTimeMillis());
                     previousWrite = false;
