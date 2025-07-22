@@ -106,6 +106,7 @@ public class Main {
     public static void processClient(Socket clientSocket, BufferedReader clientInput, HashMap<String,String[]> map, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole) {
 
         HashMap<String,String[]> rdbMap = new HashMap<>();
+        HashMap<String,ArrayList<String>> listMap = new HashMap<>();
         boolean encounteredMulti = false;
         try {
 
@@ -113,7 +114,7 @@ public class Main {
 
             String content;
             ArrayList<String[]> bufferedCommands = new ArrayList<>();
-            ArrayList<String> appendList = new ArrayList<>();
+        
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
                 int commandParams = -1;
@@ -180,20 +181,33 @@ public class Main {
                         clientOutput.write("+QUEUED\r\n");
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("rpush")) {
+                        ArrayList<String> appendList = listMap.getOrDefault(params[1],new ArrayList<>());
                         for(int i=2;i<params.length;i++) {
                             appendList.add(params[i]);
                         }
+                        listMap.put(params[1],appendList);
                         clientOutput.write(":"+appendList.size()+"\r\n");
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("lrange")) {
                         int startRange = Integer.valueOf(params[2]);
                         int endRange = Integer.valueOf(params[3]);
-                        String result = "*"+(endRange-startRange+1)+"\r\n";
-                        for(int i = startRange ;i<=endRange;i++) {
-                            result += "$"+appendList.get(i).length()+"\r\n"+appendList.get(i)+"\r\n";
+                        if(!listMap.containsKey(params[1])) {
+                            clientOutput.write("*0\r\n");
+                            clientOutput.flush();
                         }
-                        clientOutput.write(result);
-                        clientOutput.flush();
+                        else if (listMap.get(params[1]).size()<=startRange || startRange>endRange) {
+                            clientOutput.write("*0\r\n");
+                            clientOutput.flush();
+                        }
+                        else {
+                            String result = "*" + (endRange - startRange + 1) + "\r\n";
+                            ArrayList<String> appendList = listMap.get(params[1]);
+                            for (int i = startRange; i <= Math.min(endRange,appendList.size()-1); i++) {
+                                result += "$" + appendList.get(i).length() + "\r\n" + appendList.get(i) + "\r\n";
+                            }
+                            clientOutput.write(result);
+                            clientOutput.flush();
+                        }
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
