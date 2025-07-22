@@ -411,6 +411,7 @@ public class Main {
                 } else if (params[1].equalsIgnoreCase("getack") && serverRole.equals("slave")) {
                     clientOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$" + String.valueOf(offset).length() + "\r\n" + offset + "\r\n");
                 } else if (params[1].equalsIgnoreCase("ack") && serverRole.equals("master") && Integer.valueOf(params[2]) > 0) {
+                    System.out.println(params[2]+" ack");
                     list.add(1);
                 }
                 clientOutput.flush();
