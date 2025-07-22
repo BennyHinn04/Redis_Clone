@@ -167,6 +167,7 @@ public class Main {
                     } else if (params[0].equalsIgnoreCase("discard")) {
                         if(encounteredMulti) {
                             clientOutput.write("+OK\r\n");
+                            encounteredMulti = false;
                         }
                         else {
                             clientOutput.write("-ERR DISCARD without MULTI\r\n");
