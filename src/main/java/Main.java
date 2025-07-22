@@ -158,6 +158,8 @@ public class Main {
                         encounteredMulti = false;
                     } else if (encounteredMulti) {
                         bufferedCommands.add(params);
+                        clientOutput.write("+QUEUED\r\n");
+                        clientOutput.flush();
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole);
                     }
