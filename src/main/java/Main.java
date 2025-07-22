@@ -19,6 +19,7 @@ import java.util.List;
 public class Main {
     static int offset = 0;
     static boolean handshakeComplete = false;
+    static boolean previousWrite = false;
     static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
@@ -178,6 +179,7 @@ public class Main {
                         }
                         if (serverRole.equals("master")) {
                             list = new ArrayList<>();
+                            previousWrite = true;
                             clientOutput.write("+OK\r\n");
                             clientOutput.flush();
                         }
@@ -381,17 +383,19 @@ public class Main {
                         long timeout = Integer.valueOf(params[2]);
                         System.out.println(timeout);
                         //System.out.println(curTime+" Time");
-                        for(OutputStream replicaStream:replicaOutputStreams) {
-                            replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
-                            replicaStream.flush();
-                            System.out.println(System.currentTimeMillis());
+                        if (previousWrite) {
+                            for (OutputStream replicaStream : replicaOutputStreams) {
+                                replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
+                                replicaStream.flush();
+                                System.out.println(System.currentTimeMillis());
+                            }
                         }
                         int acknowledged = 0;
                         while (System.currentTimeMillis() - startTime < timeout) {
                             acknowledged = list.size();
                         }
+                        previousWrite = false;
                         System.out.println(acknowledged+" acknow");
-                        list = new ArrayList<>();
                         clientOutput.write(":"+acknowledged+"\r\n");
                         clientOutput.flush();
                         
