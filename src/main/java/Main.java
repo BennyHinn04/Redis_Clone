@@ -91,6 +91,8 @@ public class Main {
                 serverSocket.setReuseAddress(true);
                 ArrayList<OutputStream> replicaOutputStreams = new ArrayList<>();
                 while (true) {
+
+                    map = new HashMap<>();
                     Socket clientSocket = serverSocket.accept();
                     BufferedReader clientInput = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                     
