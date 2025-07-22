@@ -147,9 +147,11 @@ public class Main {
                         if(encounteredMulti) {
                             int respArraySize = bufferedCommands.size();
                             result += String.valueOf(bufferedCommands.size())+"\r\n";
+                            System.out.println(respArraySize);
                             while(bufferedCommands.size() > 0) {
                                 result += executeCommand(clientSocket, clientOutput, map, bufferedCommands.remove(0), rdbMap, replicaOutputStreams, args, serverRole);
                             }
+                            System.out.println(respArraySize);
                             clientOutput.write(result);
                         }  else {
                             clientOutput.write("-ERR EXEC without MULTI\r\n");
