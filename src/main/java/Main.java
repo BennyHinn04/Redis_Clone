@@ -11,12 +11,15 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.List;
 
 public class Main {
     static int offset = 0;
     static boolean handshakeComplete = false;
+    static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
         
@@ -126,9 +129,11 @@ public class Main {
                     }
                     for (int i = 0; i < commandParams; i++) {
                         String commandLength = clientInput.readLine();
-                        int stringLength = Integer.valueOf(commandLength.substring(1));
+                        System.out.println(commandLength+" line 129");
+                        //int stringLength = Integer.valueOf(commandLength.substring(1));
 
                         String curStr = clientInput.readLine();
+                        System.out.println(curStr);
                         if(serverRole.equals("slave") && handshakeComplete) {
                             offset += commandLength.length()+curStr.length()+4;
                         }
@@ -352,6 +357,9 @@ public class Main {
                         else if (params[1].equalsIgnoreCase("getack") && serverRole.equals("slave")) {
                             clientOutput.write("*3\r\n$8\r\nREPLCONF\r\n$3\r\nACK\r\n$"+String.valueOf(offset).length()+"\r\n"+offset+"\r\n");
                         }
+                        else if (params[1].equalsIgnoreCase("ack") && serverRole.equals("master") && Integer.valueOf(params[2])>0) {
+                            list.add(1);
+                        }
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("psync")) {
                         clientOutput.write("+FULLRESYNC 8371b4fb1155b71f4a04d3e1bc3e18c4a990aeeb 0\r\n");
@@ -370,6 +378,7 @@ public class Main {
                     } else if (params[0].equalsIgnoreCase("wait")) {
                         long startTime = System.currentTimeMillis();
                         long timeout = Integer.valueOf(params[2]);
+                        System.out.println(timeout);
                         //System.out.println(curTime+" Time");
                         for(OutputStream replicaStream:replicaOutputStreams) {
                             replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
@@ -378,24 +387,7 @@ public class Main {
                         }
                         int acknowledged = 0;
                         while (System.currentTimeMillis() - startTime < timeout) {
-                            for (BufferedReader replicaInputReader : replicaInputReaders) {
-                                if (replicaInputReader.ready()) {
-                                    String line = replicaInputReader.readLine();
-                                    if (line != null && line.startsWith("*")) {
-                                        int argCount = Integer.parseInt(line.substring(1));
-                                        String[] parts = new String[argCount];
-                                        for (int i = 0; i < argCount; i++) {
-                                            String lenLine = replicaInputReader.readLine(); // like $8
-                                            String contentLine = replicaInputReader.readLine(); // like "REPLCONF"
-                                            parts[i] = contentLine;
-                                        }
-                                        // Validate the message
-                                        if (parts.length == 3 && parts[0].equals("REPLCONF") && parts[1].equals("ACK")) {
-                                            acknowledged++;
-                                        }
-                                    }
-                                }
-                            }
+                            acknowledged = list.size();
                         }
                         System.out.println(acknowledged+" acknow");
                         clientOutput.write(":"+acknowledged+"\r\n");
@@ -409,6 +401,7 @@ public class Main {
             
         } catch(Exception e) {
             System.out.println(e.getMessage());
+            e.printStackTrace();
         }
     }
 }
