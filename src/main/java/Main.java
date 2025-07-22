@@ -152,7 +152,9 @@ public class Main {
                                 System.out.println(result);
                                 String[] curCommand = bufferedCommands.remove(0);
                                 System.out.println(curCommand[0]);
-                                result += executeCommand(clientSocket, clientOutput, map, curCommand, rdbMap, replicaOutputStreams, args, serverRole);
+                                String returnStr = executeCommand(clientSocket, clientOutput, map, curCommand, rdbMap, replicaOutputStreams, args, serverRole);
+                                System.out.println(returnStr);
+                                result += returnStr;
                             }
                             System.out.println(respArraySize+" second");
                             
