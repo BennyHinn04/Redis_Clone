@@ -164,6 +164,14 @@ public class Main {
                         }
                         clientOutput.flush();
                         encounteredMulti = false;
+                    } else if (params[0].equalsIgnoreCase("discard")) {
+                        if(encounteredMulti) {
+                            clientOutput.write("+OK\r\n");
+                        }
+                        else {
+                            clientOutput.write("-ERR DISCARD without MULTI\r\n");
+                        }
+                        clientOutput.flush();
                     } else if (encounteredMulti) {
                         bufferedCommands.add(params);
                         System.out.println(params[0]);
