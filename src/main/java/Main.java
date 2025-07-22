@@ -379,25 +379,31 @@ public class Main {
                         replicaOutputStreams.add(clientSocket.getOutputStream());
                         
                     } else if (params[0].equalsIgnoreCase("wait")) {
-                        long startTime = System.currentTimeMillis();
-                        long timeout = Integer.valueOf(params[2]);
-                        System.out.println(timeout);
-                        //System.out.println(curTime+" Time");
-                        if (previousWrite) {
-                            for (OutputStream replicaStream : replicaOutputStreams) {
-                                replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
-                                replicaStream.flush();
-                                System.out.println(System.currentTimeMillis());
+                        if (Integer.valueOf(params[1]) == 0) {
+                            clientOutput.write(":0\r\n");
+                            clientOutput.flush();
+                        } else {
+                            long startTime = System.currentTimeMillis();
+                            long timeout = Integer.valueOf(params[2]);
+                            System.out.println(timeout);
+                            //System.out.println(curTime+" Time");
+                            if (previousWrite) {
+                                for (OutputStream replicaStream : replicaOutputStreams) {
+                                    replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
+                                    replicaStream.flush();
+                                    System.out.println(System.currentTimeMillis());
+                                }
                             }
+                            int acknowledged = 0;
+                            while (System.currentTimeMillis() - startTime < timeout) {
+                                acknowledged = list.size();
+                            }
+                            previousWrite = false;
+                            System.out.println(acknowledged + " acknow");
+                            clientOutput.write(":" + acknowledged + "\r\n");
+                            clientOutput.flush();
+
                         }
-                        int acknowledged = 0;
-                        while (System.currentTimeMillis() - startTime < timeout) {
-                            acknowledged = list.size();
-                        }
-                        previousWrite = false;
-                        System.out.println(acknowledged+" acknow");
-                        clientOutput.write(":"+acknowledged+"\r\n");
-                        clientOutput.flush();
                         
                     }
                 }
