@@ -445,6 +445,7 @@ public class Main {
                     while (System.currentTimeMillis() - startTime < timeout) {
                         acknowledged = list.size();
                     }
+                    System.out.println(list.size()+" final "+System.currentTimeMillis());
                     previousWrite = false;
                     System.out.println(acknowledged + " acknow");
                     clientOutput.write(":" + acknowledged + "\r\n");
