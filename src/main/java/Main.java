@@ -152,7 +152,7 @@ public class Main {
                                 //System.out.println(result);
                                 String[] curCommand = bufferedCommands.remove(0);
                                 System.out.println(curCommand[0]);
-                                String returnStr = executeCommand(clientSocket, clientOutput, map, curCommand, rdbMap, replicaOutputStreams, args, serverRole);
+                                String returnStr = executeCommand(clientSocket, clientOutput, map, curCommand, rdbMap, replicaOutputStreams, args, serverRole,false);
                                 System.out.println(returnStr);
                                 result += returnStr;
                             }
@@ -170,7 +170,7 @@ public class Main {
                         clientOutput.write("+QUEUED\r\n");
                         clientOutput.flush();
                     } else {
-                        executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole);
+                        executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole,true);
                     }
                 }
                 handshakeComplete = true;
@@ -183,7 +183,7 @@ public class Main {
         }
     }
 
-    public static String executeCommand(Socket clientSocket,BufferedWriter clientOutput, HashMap<String,String[]> map,String[] params,HashMap<String, String[]> rdbMap, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole) {
+    public static String executeCommand(Socket clientSocket,BufferedWriter clientOutput, HashMap<String,String[]> map,String[] params,HashMap<String, String[]> rdbMap, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole, boolean write) {
         String fileName = "";
         if(args.length>3 && args[0].equals("--dir") && args[2].equals("--dbFileName")) {
             fileName = args[1]+"/"+args[3];
@@ -191,20 +191,22 @@ public class Main {
         try {
             if (params[0].equalsIgnoreCase("ping")) {
                 String response = "+PONG\r\n";
-                if (serverRole.equals("master")) {
+                if (serverRole.equals("master") && write) {
                     clientOutput.write(response);
                     clientOutput.flush();
                     return response;
                 }
 
-            } else if (params[0].equalsIgnoreCase("echo")) {
+            } else if (params[0].equalsIgnoreCase("echo") ) {
 
                 String response = "$" + String.valueOf(params[1].length()) + "\r\n" + params[1] + "\r\n";
-                clientOutput.write("$" + String.valueOf(params[1].length()) + "\r\n" + params[1] + "\r\n");
-                clientOutput.flush();
+                if (write) {
+                    clientOutput.write("$" + String.valueOf(params[1].length()) + "\r\n" + params[1] + "\r\n");
+                    clientOutput.flush();
+                }
                 return response;
 
-            } else if (params[0].equalsIgnoreCase("set")) {
+            } else if (params[0].equalsIgnoreCase("set") ) {
                 long curTime = System.currentTimeMillis();
 
                 String key = params[1];
@@ -227,8 +229,10 @@ public class Main {
                         br.flush();
 
                     }
-                    clientOutput.write("+OK\r\n");
-                    clientOutput.flush();
+                    if (write) {
+                        clientOutput.write("+OK\r\n");
+                        clientOutput.flush();
+                    }
                     return "+OK\r\n";
                 }
 
@@ -290,38 +294,46 @@ public class Main {
                     String[] retrievedRecord = rdbMap.get(key);
 
                     if (retrievedRecord[1].isEmpty()) {
-                        clientOutput.write(
+                        if(write)
+                            clientOutput.write(
                                 "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
                         response = "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n";
                     } else {
                         long curGetTime = System.currentTimeMillis();
                         long curExpiryTime = Long.valueOf(retrievedRecord[1]);
                         if (curGetTime <= curExpiryTime) {
-                            clientOutput.write(
+                            if(write)
+                                clientOutput.write(
                                     "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n");
                             response = "$" + retrievedRecord[0].length() + "\r\n" + retrievedRecord[0] + "\r\n";
                         } else {
-                            clientOutput.write("$-1\r\n");
+                            if(write)
+                                clientOutput.write("$-1\r\n");
                             response = "$-1\r\n";
                         }
                     }
                     clientOutput.flush();
                 } else if (!map.containsKey(key)) {
-                    clientOutput.write("$-1\r\n");
-                    clientOutput.flush();
+                    if(write) {
+                        clientOutput.write("$-1\r\n");
+                        clientOutput.flush();
+                    }
                     response = "$-1\r\n";
                 } else {
                     String[] valueRecord = map.get(key);
-                    if (valueRecord[1].equals("")) {
-                        clientOutput.write("$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n");
+                    if (valueRecord[1].equals("") ) {
+                        if(write)
+                            clientOutput.write("$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n");
                         response = "$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n";
                     } else {
                         long expiryTime = curTime - Long.valueOf(valueRecord[1]);
                         if (expiryTime > Long.valueOf(valueRecord[2])) {
-                            clientOutput.write("$-1\r\n");
+                            if(write)
+                                clientOutput.write("$-1\r\n");
                             response = "$-1\r\n";
                         } else {
-                            clientOutput.write("$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n");
+                            if(write)
+                                clientOutput.write("$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n");
                             response = "$" + valueRecord[0].length() + "\r\n" + valueRecord[0] + "\r\n";
                         }
                     }
@@ -335,14 +347,19 @@ public class Main {
                 String response = "";
                 String command = params[2];
                 if (command.equals("dir")) {
-                    clientOutput.write("*2\r\n$3\r\ndir\r\n"
-                            + "$" + String.valueOf(dirName.length()) + "\r\n" + dirName + "\r\n");
-                    clientOutput.flush();
+                    if (write) {
+
+                        clientOutput.write("*2\r\n$3\r\ndir\r\n"
+                                + "$" + String.valueOf(dirName.length()) + "\r\n" + dirName + "\r\n");
+                        clientOutput.flush();
+                    }
                     response = "*2\r\n$3\r\ndir\r\n"+"$" + String.valueOf(dirName.length()) + "\r\n" + dirName + "\r\n";
                 } else if (command.equals("dbfilename")) {
-                    clientOutput.write("*2\r\n$10\r\ndbfilename\r\n"
-                            + "$" + String.valueOf(dbFileName.length()) + "\r\n" + dbFileName + "\r\n");
-                    clientOutput.flush();
+                    if (write) {
+                        clientOutput.write("*2\r\n$10\r\ndbfilename\r\n"
+                                + "$" + String.valueOf(dbFileName.length()) + "\r\n" + dbFileName + "\r\n");
+                        clientOutput.flush();
+                    }
                     response = "*2\r\n$10\r\ndbfilename\r\n"+"$"+String.valueOf(dbFileName.length())+"\r\n"+dbFileName+"\r\n";
                 }
                 return response;
@@ -440,12 +457,16 @@ public class Main {
                     int value = Integer.valueOf(valueRecord[0]);
                     valueRecord[0] = String.valueOf(value + 1);
                     map.put(key, valueRecord);
-                    clientOutput.write(":" + (value + 1) + "\r\n");
-                    clientOutput.flush();
+                    if (write) {
+                        clientOutput.write(":" + (value + 1) + "\r\n");
+                        clientOutput.flush();
+                    }
                     response = ":" + (value + 1) + "\r\n";
                 } catch (Exception e) {
-                    clientOutput.write("-ERR value is not an integer or out of range\r\n");
-                    clientOutput.flush();
+                    if (write) {
+                        clientOutput.write("-ERR value is not an integer or out of range\r\n");
+                        clientOutput.flush();
+                    }
                     response = "-ERR value is not an integer or out of range\r\n";
                 }
                 return response;
