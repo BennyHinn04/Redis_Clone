@@ -405,6 +405,13 @@ public class Main {
 
                         }
                         
+                    } else if (params[0].equalsIgnoreCase("incr")) {
+                        String key = params[1];
+                    
+                        String[] valueRecord = map.get(key);
+                        int value = Integer.valueOf(valueRecord[0]);
+                        valueRecord[0] = String.valueOf(value+1);
+                
                     }
                 }
                 handshakeComplete = true;
