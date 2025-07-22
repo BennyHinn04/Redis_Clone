@@ -143,6 +143,11 @@ public class Main {
                     }
                     System.out.println(offset);
                     System.out.println(params[0]);
+                    if (encounteredMulti) {
+                        clientOutput.write("+QUEUED\r\n");
+                        clientOutput.flush();
+                        continue;
+                    }
                     if (params[0].equalsIgnoreCase("ping")) {
                         if (serverRole.equals("master")) {
                             clientOutput.write("+PONG\r\n");
