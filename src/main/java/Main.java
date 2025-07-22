@@ -411,6 +411,7 @@ public class Main {
                         String[] valueRecord = map.getOrDefault(key,new String[]{"0","",""});
                         int value = Integer.valueOf(valueRecord[0]);
                         valueRecord[0] = String.valueOf(value+1);
+                        map.put(key,valueRecord);
                         clientOutput.write(":"+(value+1)+"\r\n");
                         clientOutput.flush();
                     }
