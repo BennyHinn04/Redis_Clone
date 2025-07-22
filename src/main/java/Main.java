@@ -150,7 +150,9 @@ public class Main {
                             System.out.println(respArraySize+" first");
                             while(bufferedCommands.size() > 0) {
                                 System.out.println(result);
-                                result += executeCommand(clientSocket, clientOutput, map, bufferedCommands.remove(0), rdbMap, replicaOutputStreams, args, serverRole);
+                                String[] curCommand = bufferedCommands.remove(0);
+                                System.out.println(curCommand[0]);
+                                result += executeCommand(clientSocket, clientOutput, map, curCommand, rdbMap, replicaOutputStreams, args, serverRole);
                             }
                             System.out.println(respArraySize+" second");
                             
