@@ -177,6 +177,7 @@ public class Main {
                             map.put(key, new String[]{value, "", ""});
                         }
                         if (serverRole.equals("master")) {
+                            list = new ArrayList<>();
                             clientOutput.write("+OK\r\n");
                             clientOutput.flush();
                         }
@@ -372,7 +373,7 @@ public class Main {
         }
                         clientSocket.getOutputStream().write(contents);
                         clientSocket.getOutputStream().flush();
-                    
+                        list.add(1);
                         replicaOutputStreams.add(clientSocket.getOutputStream());
                         
                     } else if (params[0].equalsIgnoreCase("wait")) {
