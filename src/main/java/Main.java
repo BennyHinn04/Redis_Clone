@@ -433,7 +433,7 @@ public class Main {
                     clientOutput.flush();
                 } else {
                     long startTime = System.currentTimeMillis();
-                    long timeout = Integer.valueOf(params[2]);
+                    long timeout = Long.valueOf(params[2]);
                     if (previousWrite) {
                         for (OutputStream replicaStream : replicaOutputStreams) {
                             replicaStream.write("*3\r\n$8\r\nREPLCONF\r\n$6\r\nGETACK\r\n$1\r\n*\r\n".getBytes());
