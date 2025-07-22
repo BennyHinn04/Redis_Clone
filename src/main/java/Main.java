@@ -185,7 +185,7 @@ public class Main {
 
     public static String executeCommand(Socket clientSocket,BufferedWriter clientOutput, HashMap<String,String[]> map,String[] params,HashMap<String, String[]> rdbMap, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole, boolean write) {
         String fileName = "";
-        if(args.length>3 && args[0].equals("--dir") && args[2].equals("--dbFileName")) {
+        if(args.length>3 && args[0].equals("--dir") && args[2].equals("--dbfilename")) {
             fileName = args[1]+"/"+args[3];
             System.out.println(fileName);
         }
@@ -448,9 +448,7 @@ public class Main {
                     int count = 0;
                     while (System.currentTimeMillis() - startTime < timeout) {
                         acknowledged = list.size();
-                        if(count<20)
-                        System.out.println("inside"+" "+list.size()+" "+acknowledged);
-                        count++;
+                        
                     }
                     System.out.println(list.size()+" final "+System.currentTimeMillis());
                     previousWrite = false;
