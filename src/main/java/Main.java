@@ -407,13 +407,17 @@ public class Main {
                         
                     } else if (params[0].equalsIgnoreCase("incr")) {
                         String key = params[1];
-                        
-                        String[] valueRecord = map.getOrDefault(key,new String[]{"0","",""});
-                        int value = Integer.valueOf(valueRecord[0]);
-                        valueRecord[0] = String.valueOf(value+1);
-                        map.put(key,valueRecord);
-                        clientOutput.write(":"+(value+1)+"\r\n");
-                        clientOutput.flush();
+                        try {
+                            String[] valueRecord = map.getOrDefault(key, new String[]{"0", "", ""});
+                            int value = Integer.valueOf(valueRecord[0]);
+                            valueRecord[0] = String.valueOf(value + 1);
+                            map.put(key, valueRecord);
+                            clientOutput.write(":" + (value + 1) + "\r\n");
+                            clientOutput.flush();
+                        } catch (Exception e) {
+                            clientOutput.write("-ERR value is not an integer or out of range\r\n");
+                            clientOutput.flush();
+                        }
                     }
                 }
                 handshakeComplete = true;
