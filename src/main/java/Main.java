@@ -180,7 +180,9 @@ public class Main {
                         clientOutput.write("+QUEUED\r\n");
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("rpush")) {
-                        appendList.add(params[2]);
+                        for(int i=2;i<params.length;i++) {
+                            appendList.add(params[i]);
+                        }
                         clientOutput.write(":"+appendList.size()+"\r\n");
                         clientOutput.flush();
                     } else {
