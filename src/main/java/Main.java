@@ -20,7 +20,7 @@ public class Main {
     static int offset = 0;
     static boolean handshakeComplete = false;
     static boolean previousWrite = false;
-    static boolean encounteredMulti = false;
+    //static boolean encounteredMulti = false;
     static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
@@ -106,7 +106,7 @@ public class Main {
     public static void processClient(Socket clientSocket, BufferedReader clientInput, HashMap<String,String[]> map, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole) {
 
         HashMap<String,String[]> rdbMap = new HashMap<>();
-
+        boolean encounteredMulti = false;
         try {
 
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
