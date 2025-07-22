@@ -143,11 +143,6 @@ public class Main {
                     }
                     System.out.println(offset);
                     System.out.println(params[0]);
-                    if (encounteredMulti) {
-                        clientOutput.write("+QUEUED\r\n");
-                        clientOutput.flush();
-                        continue;
-                    }
                     if (params[0].equalsIgnoreCase("ping")) {
                         if (serverRole.equals("master")) {
                             clientOutput.write("+PONG\r\n");
@@ -161,6 +156,11 @@ public class Main {
                         clientOutput.flush();
 
                     } else if (params[0].equalsIgnoreCase("set")) {
+                        if(encounteredMulti) {
+                            clientOutput.write("+QUEUED\r\n");
+                            clientOutput.flush();
+                            continue;
+                        }
                         long curTime = System.currentTimeMillis();
 
                         String key = params[1];
@@ -412,6 +412,11 @@ public class Main {
                         }
                         
                     } else if (params[0].equalsIgnoreCase("incr")) {
+                        if(encounteredMulti) {
+                            clientOutput.write("+QUEUED\r\n");
+                            clientOutput.flush();
+                            continue;
+                        }
                         String key = params[1];
                         try {
                             String[] valueRecord = map.getOrDefault(key, new String[]{"0", "", ""});
