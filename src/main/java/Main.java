@@ -205,6 +205,7 @@ public class Main {
                 String key = params[1];
                 String value = params[2];
 
+                System.out.println(key+" "+value);
                 if (params.length > 3) {
                     map.put(key, new String[]{value, String.valueOf(curTime), params[params.length - 1]});
                 } else {
