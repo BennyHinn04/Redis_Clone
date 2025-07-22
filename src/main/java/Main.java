@@ -390,6 +390,7 @@ public class Main {
                             acknowledged = list.size();
                         }
                         System.out.println(acknowledged+" acknow");
+                        list = new ArrayList<>();
                         clientOutput.write(":"+acknowledged+"\r\n");
                         clientOutput.flush();
                         
