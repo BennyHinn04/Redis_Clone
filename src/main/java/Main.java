@@ -413,6 +413,7 @@ public class Main {
                 } else if (params[1].equalsIgnoreCase("ack") && serverRole.equals("master") && Integer.valueOf(params[2]) > 0) {
                     System.out.println(params[2]+" ack");
                     list.add(1);
+                    System.out.println(list.size()+" "+System.currentTimeMillis());
                 }
                 clientOutput.flush();
             } else if (params[0].equalsIgnoreCase("psync")) {
@@ -440,6 +441,7 @@ public class Main {
                         }
                     }
                     int acknowledged = 0;
+                    System.out.println(list.size()+" list size "+System.currentTimeMillis());
                     while (System.currentTimeMillis() - startTime < timeout) {
                         acknowledged = list.size();
                     }
