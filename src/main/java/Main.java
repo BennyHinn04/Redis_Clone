@@ -113,6 +113,7 @@ public class Main {
 
             String content;
             ArrayList<String[]> bufferedCommands = new ArrayList<>();
+            ArrayList<String> appendList = new ArrayList<>();
             while ((content = clientInput.readLine()) != null) {
                 System.out.println(content);
                 int commandParams = -1;
@@ -178,8 +179,12 @@ public class Main {
                         System.out.println(params[0]);
                         clientOutput.write("+QUEUED\r\n");
                         clientOutput.flush();
+                    } else if (params[0].equalsIgnoreCase("rpush")) {
+                        appendList.add(params[2]);
+                        clientOutput.write(":"+appendList.size()+"\r\n");
+                        clientOutput.flush();
                     } else {
-                        executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole,true);
+                        executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
                 }
                 handshakeComplete = true;
@@ -490,10 +495,7 @@ public class Main {
                     response = "-ERR value is not an integer or out of range\r\n";
                 }
                 return response;
-            } else if (params[0].equalsIgnoreCase("rpush")) {
-                clientOutput.write(":1\r\n");
-                clientOutput.flush();
-            }
+            } 
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
