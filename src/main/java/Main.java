@@ -407,8 +407,8 @@ public class Main {
                         
                     } else if (params[0].equalsIgnoreCase("incr")) {
                         String key = params[1];
-                    
-                        String[] valueRecord = map.get(key);
+                        
+                        String[] valueRecord = map.getOrDefault(key,new String[]{"0","",""});
                         int value = Integer.valueOf(valueRecord[0]);
                         valueRecord[0] = String.valueOf(value+1);
                         clientOutput.write(":"+(value+1)+"\r\n");
