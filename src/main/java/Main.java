@@ -490,6 +490,9 @@ public class Main {
                     response = "-ERR value is not an integer or out of range\r\n";
                 }
                 return response;
+            } else if (params[0].equalsIgnoreCase("rpush")) {
+                clientOutput.write(":1\r\n");
+                clientOutput.flush();
             }
         } catch (Exception e) {
             System.out.println(e.getMessage());
