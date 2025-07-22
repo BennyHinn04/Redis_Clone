@@ -1,4 +1,5 @@
 
+import java.awt.desktop.AppReopenedListener;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -200,9 +201,11 @@ public class Main {
                             clientOutput.flush();
                         }
                         else {
-                            String result = "*" + (endRange - startRange + 1) + "\r\n";
                             ArrayList<String> appendList = listMap.get(params[1]);
-                            for (int i = startRange; i <= Math.min(endRange,appendList.size()-1); i++) {
+                            endRange = Math.min(endRange,appendList.size()-1);
+                            String result = "*" + (endRange - startRange + 1) + "\r\n";
+                            
+                            for (int i = startRange; i <= endRange; i++) {
                                 result += "$" + appendList.get(i).length() + "\r\n" + appendList.get(i) + "\r\n";
                             }
                             clientOutput.write(result);
