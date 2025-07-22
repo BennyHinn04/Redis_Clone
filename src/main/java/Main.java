@@ -448,7 +448,9 @@ public class Main {
                     int count = 0;
                     while (System.currentTimeMillis() - startTime < timeout) {
                         acknowledged = list.size();
-                        
+                        if(count<2)
+                            System.out.println(acknowledged);
+                        count++;
                     }
                     System.out.println(list.size()+" final "+System.currentTimeMillis());
                     previousWrite = false;
