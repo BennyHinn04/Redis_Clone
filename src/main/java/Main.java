@@ -418,6 +418,9 @@ public class Main {
                             clientOutput.write("-ERR value is not an integer or out of range\r\n");
                             clientOutput.flush();
                         }
+                    } else if(params[0].equalsIgnoreCase("multi")) {
+                        clientOutput.write("+OK\r\n");
+                        clientOutput.flush();
                     }
                 }
                 handshakeComplete = true;
