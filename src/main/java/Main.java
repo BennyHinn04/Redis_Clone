@@ -146,7 +146,7 @@ public class Main {
                         String result = "";
                         if(encounteredMulti) {
                             int respArraySize = bufferedCommands.size();
-                            result += String.valueOf(bufferedCommands.size())+"\r\n";
+                            result += "*"+String.valueOf(bufferedCommands.size())+"\r\n";
                             System.out.println(respArraySize+" first");
                             while(bufferedCommands.size() > 0) {
                                 System.out.println(result);
@@ -183,7 +183,7 @@ public class Main {
 
     public static String executeCommand(Socket clientSocket,BufferedWriter clientOutput, HashMap<String,String[]> map,String[] params,HashMap<String, String[]> rdbMap, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole) {
         String fileName = "";
-        if(args[0].equals("--dir") && args[2].equals("--dbFileName")) {
+        if(args.length>3 && args[0].equals("--dir") && args[2].equals("--dbFileName")) {
             fileName = args[1]+"/"+args[3];
         }
         try {
