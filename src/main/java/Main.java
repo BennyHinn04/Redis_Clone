@@ -20,6 +20,7 @@ public class Main {
     static int offset = 0;
     static boolean handshakeComplete = false;
     static boolean previousWrite = false;
+    static boolean encounteredMulti = false;
     static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
@@ -419,11 +420,17 @@ public class Main {
                             clientOutput.flush();
                         }
                     } else if(params[0].equalsIgnoreCase("multi")) {
+                        encounteredMulti = true;
                         clientOutput.write("+OK\r\n");
                         clientOutput.flush();
                     } else if(params[0].equalsIgnoreCase("exec")) {
-                        clientOutput.write("-ERR EXEC without MULTI\r\n");
+                        if(encounteredMulti) {
+                            clientOutput.write("*0\r\n");
+                        }  else {
+                            clientOutput.write("-ERR EXEC without MULTI\r\n");
+                        }
                         clientOutput.flush();
+                        encounteredMulti = false;
                     }
                 }
                 handshakeComplete = true;
