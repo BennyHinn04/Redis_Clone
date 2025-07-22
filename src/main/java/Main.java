@@ -421,6 +421,9 @@ public class Main {
                     } else if(params[0].equalsIgnoreCase("multi")) {
                         clientOutput.write("+OK\r\n");
                         clientOutput.flush();
+                    } else if(params[0].equalsIgnoreCase("exec")) {
+                        clientOutput.write("-ERR EXEC without MULTI\r\n");
+                        clientOutput.flush();
                     }
                 }
                 handshakeComplete = true;
