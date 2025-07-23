@@ -208,10 +208,12 @@ public class Main {
                             if (endRange < 0) {
                                 endRange = appendList.size() + endRange;
                             }
-                            if (appendList.size() <= startRange || startRange < 0 || endRange < 0 || startRange > endRange) {
+                            if (appendList.size() <= startRange || startRange > endRange) {
                                 clientOutput.write("*0\r\n");
                             } else {
                                 endRange = Math.min(endRange, appendList.size() - 1);
+                                startRange = Math.max(startRange,0);
+                                endRange = Math.max(endRange,0);
                                 String result = "*" + (endRange - startRange + 1) + "\r\n";
 
                                 for (int i = startRange; i <= endRange; i++) {
