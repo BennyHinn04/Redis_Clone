@@ -242,8 +242,21 @@ public class Main {
                             clientOutput.write("$-1\r\n");
                         else {
                             ArrayList<String> appendList = listMap.get(params[1]);
-                            String removedString = appendList.remove(0);
-                            clientOutput.write("$"+removedString.length()+"\r\n"+removedString+"\r\n");
+                            String result = "*"+Integer.valueOf(params[2])+"\r\n";
+                            if(params.length == 3) {
+                                for(int i = 0;i<Integer.valueOf(params[2]);i++) {
+                                    String removedString = appendList.remove(0);
+                                    result += "$" + removedString.length() + "\r\n" + removedString + "\r\n";
+                                }
+                                clientOutput.write(result);
+                            }
+                            else {
+                                String removedString = appendList.remove(0);
+                                clientOutput.write("$" + removedString.length() + "\r\n" + removedString + "\r\n");
+                            }
+                            //if(appendList.size()==0)
+                            //    listMap.remove(params[1]);
+                            clientOutput.flush();
                         }
                         clientOutput.flush();
                     } else {
