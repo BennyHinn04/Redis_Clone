@@ -22,7 +22,10 @@ public class Main {
     static boolean previousWrite = false;
     //static boolean encounteredMulti = false;
     static HashMap<String,ArrayList<String>> listMap = new HashMap<>();
+    static Object lock1 = new Object();
+    static Object lock2 = new Object();
     static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
+    static List<Socket> clientPriority = new ArrayList<>();
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
         
@@ -261,6 +264,9 @@ public class Main {
                         }
                         clientOutput.flush();
                     }  else if (params[0].equalsIgnoreCase("blpop")) {
+                        synchronized (lock1) {
+                            clientPriority.add(clientSocket);
+                        }
                         int count = 0;
                         while(!listMap.containsKey(params[1])) {
                             
@@ -272,8 +278,10 @@ public class Main {
                         ArrayList<String> list = listMap.get(params[1]);
                         String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"$"+list.get(0).length()
                         +"\r\n"+list.get(0)+"\r\n";
-                        clientOutput.write(result);
-                        clientOutput.flush();
+                        if (clientSocket == clientPriority.get(0)) {
+                            clientOutput.write(result);
+                            clientOutput.flush();
+                        }
                     } 
                     else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
