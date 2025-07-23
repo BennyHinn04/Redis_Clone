@@ -318,12 +318,14 @@ public class Main {
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("xadd")) {
                         long idMillis = Long.valueOf(params[2].split("-")[0]);
-                        long idSeqNum = Long.valueOf(params[2].split("-")[1]);
+                        int idSeqNum = Integer.valueOf(params[2].split("-")[1]);
                         if (idMillis == 0 && idSeqNum == 0) {
                             clientOutput.write("-ERR The ID specified in XADD must be greater than 0-0\r\n");
                         } else if (idMillis < streamTime || (idMillis == streamTime && seqNum <= idSeqNum)) {
                             clientOutput.write("-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n");
                         } else {
+                            streamTime = idMillis;
+                            seqNum = idSeqNum;
                             HashMap<String, HashMap<String, String>> entries = streams.getOrDefault(params[1], new HashMap<>());
                             HashMap<String, String> fields = entries.getOrDefault(params[2], new HashMap<>());
                             fields.put(params[3], params[4]);
