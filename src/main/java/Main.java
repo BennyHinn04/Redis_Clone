@@ -288,20 +288,20 @@ public class Main {
                             }
                         }
                         else {
-                            while (System.currentTimeMillis()-curTime<=timeout) {
+                            while (System.currentTimeMillis() - curTime <= timeout) {
 
                             }
+
+                            ArrayList<String> list = listMap.getOrDefault(params[1], new ArrayList<>());
+                            if (list.isEmpty()) {
+                                clientOutput.write("$-1\r\n");
+                            } else {
+                                String result = "*2\r\n" + "$" + params[1].length() + "\r\n" + params[1] + "\r\n" + "$" + list.get(0).length()
+                                        + "\r\n" + list.get(0) + "\r\n";
+                                clientOutput.write(result);
+                            }
+                            clientOutput.flush();
                         }
-                        ArrayList<String> list = listMap.getOrDefault(params[1], new ArrayList<>());
-                        if(list.isEmpty()) {
-                            clientOutput.write("$-1\r\n");
-                        }
-                        else {
-                            String result = "*2\r\n" + "$" + params[1].length() + "\r\n" + params[1] + "\r\n" + "$" + list.get(0).length()
-                                    + "\r\n" + list.get(0) + "\r\n";
-                            clientOutput.write(result);
-                        }
-                        clientOutput.flush();
                         
                     } 
                     else {
