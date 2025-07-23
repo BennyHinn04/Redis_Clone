@@ -269,20 +269,40 @@ public class Main {
                         
                         }
                         int count = 0;
-                        while(!listMap.containsKey(params[1])) {
-                            
-                            if(count<4) {
-                                System.out.println("hello");
+                        long timeout = (long)(Double.valueOf(params[2])*1000);
+                        long curTime = System.currentTimeMillis();
+                        if(timeout==0) {
+                            while (!listMap.containsKey(params[1])) {
+
+                                if (count < 4) {
+                                    System.out.println("hello");
+                                }
+                                count++;
                             }
-                            count++;
+                            ArrayList<String> list = listMap.get(params[1]);
+                            if (clientSocket == clientPriority.get(0)) {
+                                String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"$"+list.get(0).length()
+                                +"\r\n"+list.get(0)+"\r\n";
+                                clientOutput.write(result);
+                                clientOutput.flush();
+                            }
                         }
-                        ArrayList<String> list = listMap.get(params[1]);
-                        String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"$"+list.get(0).length()
-                        +"\r\n"+list.get(0)+"\r\n";
-                        if (clientSocket == clientPriority.get(0)) {
+                        else {
+                            while (System.currentTimeMillis()-curTime<=timeout) {
+
+                            }
+                        }
+                        ArrayList<String> list = listMap.getOrDefault(params[1], new ArrayList<>());
+                        if(list.isEmpty()) {
+                            clientOutput.write("$-1\r\n");
+                        }
+                        else {
+                            String result = "*2\r\n" + "$" + params[1].length() + "\r\n" + params[1] + "\r\n" + "$" + list.get(0).length()
+                                    + "\r\n" + list.get(0) + "\r\n";
                             clientOutput.write(result);
-                            clientOutput.flush();
                         }
+                        clientOutput.flush();
+                        
                     } 
                     else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
