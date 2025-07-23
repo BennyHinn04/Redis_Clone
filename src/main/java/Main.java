@@ -266,7 +266,7 @@ public class Main {
                     }  else if (params[0].equalsIgnoreCase("blpop")) {
                         synchronized (lock1) {
                             clientPriority.add(clientSocket);
-                            System.out.println("hello boi");
+                        
                         }
                         int count = 0;
                         while(!listMap.containsKey(params[1])) {
