@@ -111,6 +111,7 @@ public class Main {
 
         HashMap<String,String[]> rdbMap = new HashMap<>();
         boolean encounteredMulti = false;
+        HashMap<String,HashMap<String,HashMap<String,String>>> streams = new HashMap<>();
         try {
 
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
@@ -306,13 +307,22 @@ public class Main {
                     } else if (params[0].equalsIgnoreCase("type")) {
                         if(map.containsKey(params[1])) {
                             clientOutput.write("+string\r\n");
+                        } else if(streams.containsKey(params[1])) {
+                            clientOutput.write("+stream\r\n");
                         }
                         else {
                             clientOutput.write("+none\r\n");
                         }
                         clientOutput.flush();
-                    }
-                    else {
+                    } else if (params[0].equalsIgnoreCase("xadd")) {
+                        HashMap<String,HashMap<String,String>> entries = streams.getOrDefault(params[1],new HashMap<>());
+                        HashMap<String,String> fields = entries.getOrDefault(params[2],new HashMap<>());
+                        fields.put(params[3],params[4]);
+                        entries.put(params[2],fields);
+                        streams.put(params[1],entries);
+                        clientOutput.write("$"+params[1].length()+"\r\n"+params[1]+"\r\n");
+                        clientOutput.flush();
+                    } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
                 }
