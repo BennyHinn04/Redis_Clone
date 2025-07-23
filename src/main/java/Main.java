@@ -303,7 +303,15 @@ public class Main {
                             clientOutput.flush();
                         }
                         
-                    } 
+                    } else if (params[0].equalsIgnoreCase("type")) {
+                        if(map.containsKey(params[1])) {
+                            clientOutput.write("+string\r\n");
+                        }
+                        else {
+                            clientOutput.write("+none\r\n");
+                        }
+                        clientOutput.flush();
+                    }
                     else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
