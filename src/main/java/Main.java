@@ -223,6 +223,14 @@ public class Main {
                             }
                             clientOutput.flush();
                         }
+                    } else if (params[0].equalsIgnoreCase("lpush")) {
+                        ArrayList<String> appendList = listMap.getOrDefault(params[1],new ArrayList<>());
+                        for(int i=2;i<params.length;i++) {
+                            appendList.add(0,params[i]);
+                        }
+                        listMap.put(params[1],appendList);
+                        clientOutput.write(":"+appendList.size()+"\r\n");
+                        clientOutput.flush();
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
