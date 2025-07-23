@@ -1,5 +1,4 @@
 
-import java.awt.desktop.AppReopenedListener;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -192,23 +191,34 @@ public class Main {
                     } else if (params[0].equalsIgnoreCase("lrange")) {
                         int startRange = Integer.valueOf(params[2]);
                         int endRange = Integer.valueOf(params[3]);
+                        
                         if(!listMap.containsKey(params[1])) {
                             clientOutput.write("*0\r\n");
                             clientOutput.flush();
                         }
-                        else if (listMap.get(params[1]).size()<=startRange || startRange>endRange) {
+                        else if (listMap.get(params[1]).size()<=startRange) {
                             clientOutput.write("*0\r\n");
                             clientOutput.flush();
                         }
                         else {
                             ArrayList<String> appendList = listMap.get(params[1]);
-                            endRange = Math.min(endRange,appendList.size()-1);
-                            String result = "*" + (endRange - startRange + 1) + "\r\n";
-                            
-                            for (int i = startRange; i <= endRange; i++) {
-                                result += "$" + appendList.get(i).length() + "\r\n" + appendList.get(i) + "\r\n";
+                            if(startRange < 0) {
+                                startRange = appendList.size() + startRange;
                             }
-                            clientOutput.write(result);
+                            if (endRange < 0) {
+                                endRange = appendList.size() + endRange;
+                            }
+                            if (appendList.size() <= startRange || startRange < 0 || endRange < 0 || startRange > endRange) {
+                                clientOutput.write("*0\r\n");
+                            } else {
+                                endRange = Math.min(endRange, appendList.size() - 1);
+                                String result = "*" + (endRange - startRange + 1) + "\r\n";
+
+                                for (int i = startRange; i <= endRange; i++) {
+                                    result += "$" + appendList.get(i).length() + "\r\n" + appendList.get(i) + "\r\n";
+                                }
+                                clientOutput.write(result);
+                            }
                             clientOutput.flush();
                         }
                     } else {
