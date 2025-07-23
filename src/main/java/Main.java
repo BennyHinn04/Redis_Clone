@@ -261,8 +261,14 @@ public class Main {
                         }
                         clientOutput.flush();
                     }  else if (params[0].equalsIgnoreCase("bpop")) {
+                        int count = 0;
                         while(!listMap.containsKey(params[1])) {
-
+                            
+                            if(count<4) {
+                                System.out.println("hello");
+                                Thread.sleep(1);
+                            }
+                            count++;
                         }
                         String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n";
                         clientOutput.write(result);
