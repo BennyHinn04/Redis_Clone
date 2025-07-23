@@ -237,6 +237,15 @@ public class Main {
                         else
                             clientOutput.write(":0\r\n");
                         clientOutput.flush();
+                    } else if (params[0].equalsIgnoreCase("lpop")) {
+                        if(!listMap.containsKey(params[1]))
+                            clientOutput.write("$-1\r\n");
+                        else {
+                            ArrayList<String> appendList = listMap.get(params[1]);
+                            String removedString = appendList.remove(0);
+                            clientOutput.write("$"+removedString.length()+"\r\n"+removedString+"\r\n");
+                        }
+                        clientOutput.flush();
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
