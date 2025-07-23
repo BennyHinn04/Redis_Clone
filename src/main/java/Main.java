@@ -269,7 +269,9 @@ public class Main {
                             }
                             count++;
                         }
-                        String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n";
+                        ArrayList<String> list = listMap.get(params[1]);
+                        String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"$"+list.get(0).length()
+                        +"\r\n"+list.get(0)+"\r\n";
                         clientOutput.write(result);
                         clientOutput.flush();
                     } 
