@@ -242,8 +242,9 @@ public class Main {
                             clientOutput.write("$-1\r\n");
                         else {
                             ArrayList<String> appendList = listMap.get(params[1]);
-                            String result = "*"+Integer.valueOf(params[2])+"\r\n";
+                            
                             if(params.length == 3) {
+                                String result = "*"+Integer.valueOf(params[2])+"\r\n";
                                 for(int i = 0;i<Integer.valueOf(params[2]);i++) {
                                     String removedString = appendList.remove(0);
                                     result += "$" + removedString.length() + "\r\n" + removedString + "\r\n";
