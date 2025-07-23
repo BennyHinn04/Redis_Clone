@@ -260,13 +260,12 @@ public class Main {
                             clientOutput.flush();
                         }
                         clientOutput.flush();
-                    }  else if (params[0].equalsIgnoreCase("bpop")) {
+                    }  else if (params[0].equalsIgnoreCase("blpop")) {
                         int count = 0;
                         while(!listMap.containsKey(params[1])) {
                             
                             if(count<4) {
                                 System.out.println("hello");
-                                Thread.sleep(1);
                             }
                             count++;
                         }
