@@ -321,7 +321,7 @@ public class Main {
                         int idSeqNum = Integer.valueOf(params[2].split("-")[1]);
                         if (idMillis == 0 && idSeqNum == 0) {
                             clientOutput.write("-ERR The ID specified in XADD must be greater than 0-0\r\n");
-                        } else if (idMillis < streamTime || (idMillis == streamTime && seqNum <= idSeqNum)) {
+                        } else if (idMillis < streamTime || (idMillis == streamTime && seqNum >= idSeqNum)) {
                             clientOutput.write("-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n");
                         } else {
                             streamTime = idMillis;
