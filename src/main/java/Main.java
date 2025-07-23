@@ -21,6 +21,7 @@ public class Main {
     static boolean handshakeComplete = false;
     static boolean previousWrite = false;
     //static boolean encounteredMulti = false;
+    static HashMap<String,ArrayList<String>> listMap = new HashMap<>();
     static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
@@ -106,7 +107,6 @@ public class Main {
     public static void processClient(Socket clientSocket, BufferedReader clientInput, HashMap<String,String[]> map, ArrayList<OutputStream> replicaOutputStreams, String[] args, String serverRole) {
 
         HashMap<String,String[]> rdbMap = new HashMap<>();
-        HashMap<String,ArrayList<String>> listMap = new HashMap<>();
         boolean encounteredMulti = false;
         try {
 
@@ -260,7 +260,15 @@ public class Main {
                             clientOutput.flush();
                         }
                         clientOutput.flush();
-                    } else {
+                    }  else if (params[0].equalsIgnoreCase("bpop")) {
+                        while(!listMap.containsKey(params[1])) {
+
+                        }
+                        String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n";
+                        clientOutput.write(result);
+                        clientOutput.flush();
+                    } 
+                    else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
                 }
