@@ -26,6 +26,8 @@ public class Main {
     static Object lock2 = new Object();
     static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
     static List<Socket> clientPriority = new ArrayList<>();
+    static long streamTime = 0;
+    static int seqNum = 0;
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
         
@@ -315,12 +317,20 @@ public class Main {
                         }
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("xadd")) {
-                        HashMap<String,HashMap<String,String>> entries = streams.getOrDefault(params[1],new HashMap<>());
-                        HashMap<String,String> fields = entries.getOrDefault(params[2],new HashMap<>());
-                        fields.put(params[3],params[4]);
-                        entries.put(params[2],fields);
-                        streams.put(params[1],entries);
-                        clientOutput.write("$"+params[2].length()+"\r\n"+params[2]+"\r\n");
+                        long idMillis = Long.valueOf(params[2].split("-")[0]);
+                        long idSeqNum = Long.valueOf(params[2].split("-")[1]);
+                        if (idMillis == 0 && idSeqNum == 0) {
+                            clientOutput.write("-ERR The ID specified in XADD must be greater than 0-0\r\n");
+                        } else if (idMillis < streamTime || (idMillis == streamTime && seqNum <= idSeqNum)) {
+                            clientOutput.write("-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n");
+                        } else {
+                            HashMap<String, HashMap<String, String>> entries = streams.getOrDefault(params[1], new HashMap<>());
+                            HashMap<String, String> fields = entries.getOrDefault(params[2], new HashMap<>());
+                            fields.put(params[3], params[4]);
+                            entries.put(params[2], fields);
+                            streams.put(params[1], entries);
+                            clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
+                        }
                         clientOutput.flush();
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
