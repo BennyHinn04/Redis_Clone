@@ -231,6 +231,9 @@ public class Main {
                         listMap.put(params[1],appendList);
                         clientOutput.write(":"+appendList.size()+"\r\n");
                         clientOutput.flush();
+                    } else if (params[0].equalsIgnoreCase("llen")) {
+                        clientOutput.write(":"+listMap.get(params[1]).size()+"\r\n");
+                        clientOutput.flush();
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
