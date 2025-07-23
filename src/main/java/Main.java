@@ -320,7 +320,7 @@ public class Main {
                         fields.put(params[3],params[4]);
                         entries.put(params[2],fields);
                         streams.put(params[1],entries);
-                        clientOutput.write("$"+params[1].length()+"\r\n"+params[1]+"\r\n");
+                        clientOutput.write("$"+params[2].length()+"\r\n"+params[2]+"\r\n");
                         clientOutput.flush();
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
