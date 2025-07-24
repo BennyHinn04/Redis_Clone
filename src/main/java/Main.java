@@ -335,7 +335,7 @@ public class Main {
                                 idWithSeq.put(idMillis,seqNum);
                                 
                             }
-                            clientOutput.write("$"+"\r\n"+(strId.length()+String.valueOf(seqNum).length())+"\r\n"
+                            clientOutput.write("$"+(strId.length()+String.valueOf(seqNum).length())+"\r\n"
                                     + strId + seqNum + "\r\n");
                             clientOutput.flush();
                         }
