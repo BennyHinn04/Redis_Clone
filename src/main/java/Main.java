@@ -275,6 +275,7 @@ public class Main {
                         int count = 0;
                         long timeout = (long)(Double.valueOf(params[2])*1000);
                         long curTime = System.currentTimeMillis();
+                        System.out.println("inside blpop");
                         if(timeout==0) {
                             
                             while (!listMap.containsKey(params[1])) {
