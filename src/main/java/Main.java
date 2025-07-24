@@ -276,16 +276,15 @@ public class Main {
                         long timeout = (long)(Double.valueOf(params[2])*1000);
                         long curTime = System.currentTimeMillis();
                         if(timeout==0) {
-                            System.out.println("inside");
+                        
                             while (!listMap.containsKey(params[1])) {
 
                                 if (count < 4) {
                                     System.out.println("hello");
                                 }
-                                count++;
+                                
                             }
-                            ArrayList<String> list = listMap.get(params[1]);
-                            System.out.println("list size " + list.size());
+                            
                             if (clientSocket == clientPriority.get(0)) {
                                 String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"$"+list.get(0).length()
                                 +"\r\n"+list.get(0)+"\r\n";
@@ -321,7 +320,13 @@ public class Main {
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("xadd")) {
                         String strId = params[2].substring(0,params[2].length()-1);
-                        if (params[2].split("-")[1].equals("*")) {
+                        long curTime = System.currentTimeMillis();
+                        if (params[2].equals("*")) {
+                            String strCurTime = String.valueOf(curTime);
+                            clientOutput.write("$"+(strCurTime.length()+2)+"\r\n"+strCurTime+"-0\r\n");
+                            clientOutput.flush();
+                        }
+                        else if (params[2].split("-")[1].equals("*")) {
                             int seqNum = -1;
                             
                             long idMillis = Long.valueOf(params[2].split("-")[0]);
