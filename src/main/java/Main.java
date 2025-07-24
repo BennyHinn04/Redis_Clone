@@ -276,6 +276,7 @@ public class Main {
                         long timeout = (long)(Double.valueOf(params[2])*1000);
                         long curTime = System.currentTimeMillis();
                         if(timeout==0) {
+                            System.out.println("inside");
                             while (!listMap.containsKey(params[1])) {
 
                                 if (count < 4) {
@@ -284,6 +285,7 @@ public class Main {
                                 count++;
                             }
                             ArrayList<String> list = listMap.get(params[1]);
+                            System.out.println("list size " + list.size());
                             if (clientSocket == clientPriority.get(0)) {
                                 String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"$"+list.get(0).length()
                                 +"\r\n"+list.get(0)+"\r\n";
