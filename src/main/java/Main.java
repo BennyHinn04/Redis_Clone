@@ -318,45 +318,46 @@ public class Main {
                         }
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("xadd")) {
+                        int idSeqNum = -1;
                         if (params[2].split("-")[1].equals("*")) {
                             long idMillis = Long.valueOf(params[2].split("-")[0]);
-                            if(!idWithSeq.containsKey(idMillis)) {
-                                int seqNum = 0;
-                                if(idMillis==0)
+                            int seqNum = 0;
+                            if (!idWithSeq.containsKey(idMillis)) {
+                                seqNum = 0;
+                                if (idMillis == 0) {
                                     seqNum++;
-                                idWithSeq.put(idMillis,seqNum);
-                                clientOutput.write("$"+"\r\n"+(params[2].substring(0,params[2].length()-1).length()+
-                                    String.valueOf(seqNum).length())+"\r\n");
-                            }
-                            else {
-                                int seqNum = idWithSeq.get(idMillis);
-                                seqNum++;
-                                idWithSeq.put(idMillis,seqNum);
-                                clientOutput.write("$"+"\r\n"+(params[2].substring(0,params[2].length()-1).length()+
-                                    String.valueOf(seqNum).length())+"\r\n");
-                            }
-                            clientOutput.flush();
-                        }
-                        else {
-                            long idMillis = Long.valueOf(params[2].split("-")[0]);
-                            int idSeqNum = Integer.valueOf(params[2].split("-")[1]);
-                            if (idMillis == 0 && idSeqNum == 0) {
-                                clientOutput.write("-ERR The ID specified in XADD must be greater than 0-0\r\n");
-                            } else if (idMillis < streamTime || (idMillis == streamTime && seqNum >= idSeqNum)) {
-                                clientOutput.write("-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n");
+                                }
+                                idWithSeq.put(idMillis, seqNum);
+                                clientOutput.write("$" + "\r\n" + (params[2].substring(0, params[2].length() - 1).length()
+                                        + String.valueOf(seqNum).length()) + "\r\n");
                             } else {
-                                streamTime = idMillis;
-                                seqNum = idSeqNum;
-                                HashMap<String, HashMap<String, String>> entries = streams.getOrDefault(params[1], new HashMap<>());
-                                HashMap<String, String> fields = entries.getOrDefault(params[2], new HashMap<>());
-                                fields.put(params[3], params[4]);
-                                entries.put(params[2], fields);
-                                streams.put(params[1], entries);
-                                clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
+                                seqNum = idWithSeq.get(idMillis);
+                                seqNum++;
+                                idWithSeq.put(idMillis, seqNum);
+                                clientOutput.write("$" + "\r\n" + (params[2].substring(0, params[2].length() - 1).length()
+                                        + String.valueOf(seqNum).length()) + "\r\n");
                             }
+                            idSeqNum = seqNum;
                             clientOutput.flush();
                         }
-                        
+                        long idMillis = Long.valueOf(params[2].split("-")[0]);
+                        idSeqNum = idSeqNum < 0 ? Integer.valueOf(params[2].split("-")[1]) : idSeqNum;
+                        if (idMillis == 0 && idSeqNum == 0) {
+                            clientOutput.write("-ERR The ID specified in XADD must be greater than 0-0\r\n");
+                        } else if (idMillis < streamTime || (idMillis == streamTime && seqNum >= idSeqNum)) {
+                            clientOutput.write("-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n");
+                        } else {
+                            streamTime = idMillis;
+                            seqNum = idSeqNum;
+                            HashMap<String, HashMap<String, String>> entries = streams.getOrDefault(params[1], new HashMap<>());
+                            HashMap<String, String> fields = entries.getOrDefault(params[2], new HashMap<>());
+                            fields.put(params[3], params[4]);
+                            entries.put(params[2], fields);
+                            streams.put(params[1], entries);
+                            clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
+                        }
+                        clientOutput.flush();
+
                     } else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
