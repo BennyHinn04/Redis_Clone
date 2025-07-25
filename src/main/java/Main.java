@@ -376,7 +376,7 @@ public class Main {
                         
                     } else if (params[0].equalsIgnoreCase("xrange")) {
                         TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
-                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2], params[3]);
+                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2],true, params[3],true);
                         String result = "*"+sortedMap.size()+"\r\n";
                         System.out.println(treeMap.containsKey(params[3]));
                         System.out.println("map size "+sortedMap.size());
@@ -387,7 +387,7 @@ public class Main {
                             System.out.println("keyPairs "+keyPairs.size());
                             result+="*"+keyPairs.size()+"\r\n";
                             for(String[] pairs:keyPairs) {
-                                result += "$"+pairs[0].length()+"\r\n"+pairs[0]+"\r\n";
+                                result += "$"+pairs[0].length()+"\r\n"+pairs[0]+"\r\n$"+pairs[1].length()+"\r\n"+pairs[1]+"\r\n" ;
                             }
                         }
                         clientOutput.write(result);
