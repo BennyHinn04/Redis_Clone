@@ -376,6 +376,10 @@ public class Main {
                         
                     } else if (params[0].equalsIgnoreCase("xrange")) {
                         TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
+                        String start = params[2];
+                        if(start.equals("-")) {
+                            start = treeMap.firstKey();
+                        }
                         SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2],true, params[3],true);
                         String result = "*"+sortedMap.size()+"\r\n";
                         System.out.println(treeMap.containsKey(params[3]));
