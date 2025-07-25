@@ -385,7 +385,7 @@ public class Main {
                             result += "*2\r\n"+"$"+key.length()+"\r\n"+key+"\r\n";
                             ArrayList<String[]> keyPairs = sortedMap.get(key);
                             System.out.println("keyPairs "+keyPairs.size());
-                            result+="*"+keyPairs.size()+"\r\n";
+                            result+="*"+keyPairs.size()*2+"\r\n";
                             for(String[] pairs:keyPairs) {
                                 result += "$"+pairs[0].length()+"\r\n"+pairs[0]+"\r\n$"+pairs[1].length()+"\r\n"+pairs[1]+"\r\n" ;
                             }
