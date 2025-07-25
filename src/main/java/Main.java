@@ -378,6 +378,7 @@ public class Main {
                         TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
                         String start = params[2];
                         String end = params[2];
+                        System.out.println(treeMap.lastKey());
                         if(start.equals("-")) {
                             start = treeMap.firstKey();
                         }
