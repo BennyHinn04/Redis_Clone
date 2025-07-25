@@ -376,9 +376,11 @@ public class Main {
                         TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
                         SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2], params[3]);
                         String result = "*"+sortedMap.size()+"\r\n";
+                        System.out.println("map size "+sortedMap.size());
                         for(String key: sortedMap.keySet()) {
                             result += "*2\r\n"+"$"+key.length()+"\r\n"+key+"\r\n";
                             ArrayList<String[]> keyPairs = sortedMap.get(key);
+                            System.out.println("keyPairs "+keyPairs.size());
                             result+="*"+keyPairs.size()+"\r\n";
                             for(String[] pairs:keyPairs) {
                                 result += "$"+pairs[0].length()+"\r\n"+pairs[0]+"\r\n";
