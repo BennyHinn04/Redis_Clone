@@ -15,6 +15,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 public class Main {
     static int offset = 0;
@@ -113,7 +115,7 @@ public class Main {
 
         HashMap<String,String[]> rdbMap = new HashMap<>();
         boolean encounteredMulti = false;
-        HashMap<String,HashMap<String,HashMap<String,String>>> streams = new HashMap<>();
+        HashMap<String,TreeMap<String,ArrayList<String[]>>> streams = new HashMap<>();
         HashMap<Long,Integer> idWithSeq = new HashMap<>();
         try {
 
@@ -360,9 +362,9 @@ public class Main {
                             } else {
                                 streamTime = idMillis;
                                 seqNum = idSeqNum;
-                                HashMap<String, HashMap<String, String>> entries = streams.getOrDefault(params[1], new HashMap<>());
-                                HashMap<String, String> fields = entries.getOrDefault(params[2], new HashMap<>());
-                                fields.put(params[3], params[4]);
+                                TreeMap<String, ArrayList<String[]>> entries = streams.getOrDefault(params[1], new TreeMap<>());
+                                ArrayList<String[]> fields = entries.getOrDefault(params[2], new ArrayList<>());
+                                fields.add(new String[]{params[3],params[4]});
                                 entries.put(params[2], fields);
                                 streams.put(params[1], entries);
                                 clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
@@ -370,7 +372,22 @@ public class Main {
                             clientOutput.flush();
                         }
                         
-                    } else {
+                    } else if (params[0].equalsIgnoreCase("xrange")) {
+                        TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
+                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2], params[3]);
+                        String result = "*"+sortedMap.size()+"\r\n";
+                        for(String key: sortedMap.keySet()) {
+                            result += "*2\r\n"+"$"+key.length()+"\r\n"+key+"\r\n";
+                            ArrayList<String[]> keyPairs = sortedMap.get(key);
+                            result+="*"+keyPairs.size()+"\r\n";
+                            for(String[] pairs:keyPairs) {
+                                result += "$"+pairs[0].length()+"\r\n"+pairs[0]+"\r\n";
+                            }
+                        }
+                        clientOutput.write(result);
+                        clientOutput.flush();
+                    } 
+                    else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
                 }
