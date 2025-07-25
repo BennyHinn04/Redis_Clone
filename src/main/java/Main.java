@@ -378,6 +378,7 @@ public class Main {
                         TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
                         SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2], params[3]);
                         String result = "*"+sortedMap.size()+"\r\n";
+                        System.out.println(treeMap.containsKey(params[3]));
                         System.out.println("map size "+sortedMap.size());
                         System.out.println("real size "+treeMap.size());
                         for(String key: sortedMap.keySet()) {
