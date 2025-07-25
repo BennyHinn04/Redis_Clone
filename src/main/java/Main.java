@@ -367,8 +367,6 @@ public class Main {
                                 fields.add(new String[]{params[3],params[4]});
                                 entries.put(params[2], fields);
                                 streams.put(params[1], entries);
-                                System.out.println("streams size "+streams.size());
-                                System.out.println(entries.lastKey());
                                 clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
                             }
                             clientOutput.flush();
@@ -376,9 +374,8 @@ public class Main {
                         
                     } else if (params[0].equalsIgnoreCase("xrange")) {
                         TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
-                        System.out.println("Inside xrange "+treeMap.lastKey());
                         String start = params[2];
-                        String end = params[2];
+                        String end = params[3];
                         System.out.println(treeMap.size());
                         if(start.equals("-")) {
                             start = treeMap.firstKey();
@@ -386,11 +383,8 @@ public class Main {
                         if(end.equals("+")) {
                             end = treeMap.lastKey();
                         }
-                        System.out.println(start+" || "+end);
                         SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(start,true, end,true);
                         String result = "*"+sortedMap.size()+"\r\n";
-                        System.out.println("map size "+sortedMap.size());
-                        System.out.println("real size "+treeMap.size());
                         for(String key: sortedMap.keySet()) {
                             result += "*2\r\n"+"$"+key.length()+"\r\n"+key+"\r\n";
                             ArrayList<String[]> keyPairs = sortedMap.get(key);
