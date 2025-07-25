@@ -386,7 +386,7 @@ public class Main {
                             end = treeMap.lastKey();
                         }
                         System.out.println(start+" || "+end);
-                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2],true, params[3],true);
+                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(start,true, end,true);
                         String result = "*"+sortedMap.size()+"\r\n";
                         System.out.println(treeMap.containsKey(params[3]));
                         System.out.println("map size "+sortedMap.size());
