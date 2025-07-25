@@ -188,11 +188,14 @@ public class Main {
                         clientOutput.write("+QUEUED\r\n");
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("rpush")) {
-                        ArrayList<String> appendList = listMap.getOrDefault(params[1],new ArrayList<>());
-                        for(int i=2;i<params.length;i++) {
-                            appendList.add(params[i]);
+                        ArrayList<String> appendList;
+                        synchronized (lock2) {
+                            appendList = listMap.getOrDefault(params[1], new ArrayList<>());
+                            for (int i = 2; i < params.length; i++) {
+                                appendList.add(params[i]);
+                            }
+                            listMap.put(params[1], appendList);
                         }
-                        listMap.put(params[1],appendList);
                         clientOutput.write(":"+appendList.size()+"\r\n");
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("lrange")) {
@@ -231,11 +234,15 @@ public class Main {
                             clientOutput.flush();
                         }
                     } else if (params[0].equalsIgnoreCase("lpush")) {
-                        ArrayList<String> appendList = listMap.getOrDefault(params[1],new ArrayList<>());
-                        for(int i=2;i<params.length;i++) {
-                            appendList.add(0,params[i]);
+                        ArrayList<String> appendList;
+                        synchronized (lock2) {
+
+                            appendList = listMap.getOrDefault(params[1], new ArrayList<>());
+                            for (int i = 2; i < params.length; i++) {
+                                appendList.add(0, params[i]);
+                            }
+                            listMap.put(params[1], appendList);
                         }
-                        listMap.put(params[1],appendList);
                         clientOutput.write(":"+appendList.size()+"\r\n");
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("llen")) {
@@ -262,8 +269,6 @@ public class Main {
                                 String removedString = appendList.remove(0);
                                 clientOutput.write("$" + removedString.length() + "\r\n" + removedString + "\r\n");
                             }
-                            //if(appendList.size()==0)
-                            //    listMap.remove(params[1]);
                             clientOutput.flush();
                         }
                         clientOutput.flush();
@@ -272,26 +277,23 @@ public class Main {
                             clientPriority.add(clientSocket);
                         
                         }
-                        int count = 0;
                         long timeout = (long)(Double.valueOf(params[2])*1000);
                         long curTime = System.currentTimeMillis();
                         
                         if(timeout==0) {
-                            
-                            while (!listMap.containsKey(params[1])) {
+                            String result;
+                            synchronized (lock2) {
+                                while (!listMap.containsKey(params[1])) {
 
-                                if (count < 4) {
-                                    System.out.println("hello");
                                 }
-                                
-                            }
-                            System.out.println("outside");
-                            ArrayList<String> list = listMap.get(params[1]);
-                            if (clientSocket == clientPriority.get(0)) {
-                                String result = "*2\r\n"+"$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"$"+list.get(0).length()
-                                +"\r\n"+list.get(0)+"\r\n";
-                                clientOutput.write(result);
-                                clientOutput.flush();
+                                System.out.println("outside");
+                                ArrayList<String> list = listMap.get(params[1]);
+                                if (clientSocket == clientPriority.get(0)) {
+                                    result = "*2\r\n" + "$" + params[1].length() + "\r\n" + params[1] + "\r\n" + "$" + list.get(0).length()
+                                            + "\r\n" + list.get(0) + "\r\n";
+                                    clientOutput.write(result);
+                                    clientOutput.flush();
+                                }
                             }
                         }
                         else {
