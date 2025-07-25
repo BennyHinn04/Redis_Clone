@@ -368,7 +368,7 @@ public class Main {
                                 entries.put(params[2], fields);
                                 streams.put(params[1], entries);
                                 System.out.println("streams size "+streams.size());
-                                System.out.println(entries.size());
+                                System.out.println(entries.lastKey());
                                 clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
                             }
                             clientOutput.flush();
@@ -388,7 +388,6 @@ public class Main {
                         System.out.println(start+" || "+end);
                         SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(start,true, end,true);
                         String result = "*"+sortedMap.size()+"\r\n";
-                        System.out.println(treeMap.containsKey(params[3]));
                         System.out.println("map size "+sortedMap.size());
                         System.out.println("real size "+treeMap.size());
                         for(String key: sortedMap.keySet()) {
