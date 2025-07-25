@@ -378,13 +378,14 @@ public class Main {
                         TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
                         String start = params[2];
                         String end = params[2];
-                        System.out.println(treeMap.lastKey());
+                        
                         if(start.equals("-")) {
                             start = treeMap.firstKey();
                         }
                         if(end.equals("+")) {
                             end = treeMap.lastKey();
                         }
+                        System.out.println(start+" || "+end);
                         SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2],true, params[3],true);
                         String result = "*"+sortedMap.size()+"\r\n";
                         System.out.println(treeMap.containsKey(params[3]));
