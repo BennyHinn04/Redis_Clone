@@ -367,6 +367,7 @@ public class Main {
                                 fields.add(new String[]{params[3],params[4]});
                                 entries.put(params[2], fields);
                                 streams.put(params[1], entries);
+                                System.out.println()
                                 clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
                             }
                             clientOutput.flush();
@@ -397,10 +398,10 @@ public class Main {
                         clientOutput.write(result);
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("xread")) {
-                        TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
+                        TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[2]);
                         String end = treeMap.lastKey();
-                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2],false, end,true);
-                        String result = "*1\r\n*2\r\n$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"*1\r\n";
+                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[3],false, end,true);
+                        String result = "*1\r\n*2\r\n$"+params[2].length()+"\r\n"+params[2]+"\r\n"+"*1\r\n";
                         int arrSize = sortedMap.size()*2;
                         result+="*"+arrSize+"\r\n";
                         for(String key:sortedMap.keySet()) {
