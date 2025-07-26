@@ -367,7 +367,7 @@ public class Main {
                                 fields.add(new String[]{params[3],params[4]});
                                 entries.put(params[2], fields);
                                 streams.put(params[1], entries);
-                                System.out.println()
+                                System.out.println();
                                 clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
                             }
                             clientOutput.flush();
