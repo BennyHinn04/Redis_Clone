@@ -396,7 +396,24 @@ public class Main {
                         }
                         clientOutput.write(result);
                         clientOutput.flush();
-                    } 
+                    } else if (params[0].equalsIgnoreCase("xread")) {
+                        TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
+                        String end = treeMap.lastKey();
+                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[2],false, end,true);
+                        String result = "*1\r\n*2\r\n$"+params[1].length()+"\r\n"+params[1]+"\r\n"+"*1\r\n";
+                        int arrSize = sortedMap.size()*2;
+                        result+="*"+arrSize+"\r\n";
+                        for(String key:sortedMap.keySet()) {
+                            result += "$"+key.length()+"\r\n"+key+"\r\n";
+                            ArrayList<String[]> keyPairs = sortedMap.get(key);
+                            result += "*"+keyPairs.size()+"\r\n";
+                            for(String[] pairs:keyPairs) {
+                                result += "$"+pairs[0].length()+"\r\n"+pairs[0]+"\r\n$"+pairs[1].length()+"\r\n"+pairs[1]+"\r\n" ;
+                            }
+                        }
+                        clientOutput.write(result);
+                        clientOutput.flush();
+                    }
                     else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
                     }
