@@ -398,20 +398,25 @@ public class Main {
                         clientOutput.write(result);
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("xread")) {
-                        TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[2]);
-                        String end = treeMap.lastKey();
-                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(params[3],false, end,true);
-                        String result = "*1\r\n*2\r\n$"+params[2].length()+"\r\n"+params[2]+"\r\n"+"*1\r\n";
-                        int arrSize = sortedMap.size()*2;
-                        result+="*"+arrSize+"\r\n";
-                        for(String key:sortedMap.keySet()) {
-                            result += "$"+key.length()+"\r\n"+key+"\r\n";
-                            ArrayList<String[]> keyPairs = sortedMap.get(key);
-                            result += "*"+(keyPairs.size()*2)+"\r\n";
-                            for(String[] pairs:keyPairs) {
-                                result += "$"+pairs[0].length()+"\r\n"+pairs[0]+"\r\n$"+pairs[1].length()+"\r\n"+pairs[1]+"\r\n" ;
+                        int streamCount = (params.length-2)/2;
+                        String result = "*"+streamCount+"\r\n";
+                        for(int i = 0;i<streamCount;i++) {
+                            TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[2 + i]);
+                            String end = treeMap.lastKey();
+                            SortedMap<String, ArrayList<String[]>> sortedMap = treeMap.subMap(params[2 + i + streamCount], false, end, true);
+                            result += "*2\r\n$" + params[2 + i].length() + "\r\n" + params[2 + i] + "\r\n" + "*1\r\n";
+                            int arrSize = sortedMap.size() * 2;
+                            result += "*" + arrSize + "\r\n";
+                            for (String key : sortedMap.keySet()) {
+                                result += "$" + key.length() + "\r\n" + key + "\r\n";
+                                ArrayList<String[]> keyPairs = sortedMap.get(key);
+                                result += "*" + (keyPairs.size() * 2) + "\r\n";
+                                for (String[] pairs : keyPairs) {
+                                    result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
+                                }
                             }
                         }
+                        
                         clientOutput.write(result);
                         clientOutput.flush();
                     }
