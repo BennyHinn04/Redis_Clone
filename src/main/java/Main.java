@@ -383,7 +383,7 @@ public class Main {
                         }
                     } else if (params[0].equalsIgnoreCase("xrange")) {
                         String result = "";
-                        System.out.println(System.currentTimeMillis()+" start in xread");
+                       
                         synchronized (streamLock) {
                             
                            
@@ -420,6 +420,7 @@ public class Main {
                         long curTime = System.currentTimeMillis();
                         boolean foundKey = true;
                         int currentSize = 0;
+                        System.out.println(System.currentTimeMillis()+" start in xread");
                         synchronized (lockNew) {
                             currentSize = newlyAdded.size();
                         }
