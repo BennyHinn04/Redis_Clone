@@ -453,9 +453,11 @@ public class Main {
                                         }
                                     }
                                 }
+                                clientOutput.write(result);
+                                clientOutput.flush();
                             }
-                            clientOutput.write(result);
-                        clientOutput.flush();
+                            
+                            
                         }
                         
                         
