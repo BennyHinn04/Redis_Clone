@@ -378,7 +378,7 @@ public class Main {
                         }
                         synchronized (lockNew) {
                             newlyAdded.add(params[2]);
-                            System.out.println(newlyAdded.size()+" inside");
+                            System.out.println(newlyAdded.size()+" inside"+" "+System.currentTimeMillis());
                         }
                     } else if (params[0].equalsIgnoreCase("xrange")) {
                         String result = "";
