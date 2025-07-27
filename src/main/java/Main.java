@@ -454,10 +454,11 @@ public class Main {
                                     }
                                 }
                             }
+                            clientOutput.write(result);
+                        clientOutput.flush();
                         }
                         
-                        clientOutput.write(result);
-                        clientOutput.flush();
+                        
                     }
                     else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
