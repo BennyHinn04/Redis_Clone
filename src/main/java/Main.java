@@ -431,7 +431,7 @@ public class Main {
                                         clientOutput.write(result);
                                         break;
                                     }
-                                    if(count<20) {
+                                    if(curTime+490<System.currentTimeMillis()&&System.currentTimeMillis()<curTime+550) {
                                         System.out.println(streams.containsKey(params[3]));
                                     }
                                     count++;
