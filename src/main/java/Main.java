@@ -420,8 +420,8 @@ public class Main {
 
                                     if(streams.containsKey(params[4])) {
                                         foundKey = true;
-                                        result = "*1\r\n*2\r\n$"+params[3].length()+"\r\n"+params[3]+"\r\n*1\r\n*2\r\n"+
-                                        "$"+params[4].length()+"\r\n"+params[4]+"\r\n";
+                                        result = "*1\r\n*2\r\n$"+params[4].length()+"\r\n"+params[4]+"\r\n*1\r\n*2\r\n"+
+                                        "$"+params[5].length()+"\r\n"+params[5]+"\r\n";
                                         TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[4]);
                                         ArrayList<String[]> keyPairs = treeMap.get(params[5]);
                                         result += "*" + (keyPairs.size() * 2) + "\r\n";
