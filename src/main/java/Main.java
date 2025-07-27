@@ -378,6 +378,7 @@ public class Main {
                         }
                         synchronized (lockNew) {
                             newlyAdded.add(params[2]);
+                            System.out.println(newlyAdded.size()+" inside");
                         }
                     } else if (params[0].equalsIgnoreCase("xrange")) {
                         String result = "";
@@ -440,7 +441,7 @@ public class Main {
                                             clientOutput.write(result);
                                             break;
                                         }
-                                        System.out.println(newlyAdded.size());
+                                       
                                     }
                                     
                                     
