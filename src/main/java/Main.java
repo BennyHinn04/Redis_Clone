@@ -420,6 +420,7 @@ public class Main {
                         synchronized (lockNew) {
                             currentSize = newlyAdded.size();
                         }
+                        System.out.println(currentSize);
                         synchronized (streamLock) {
                             if(params[1].equalsIgnoreCase("block")) {
                                 long timeOut = Long.valueOf(params[2]);
@@ -439,6 +440,7 @@ public class Main {
                                             clientOutput.write(result);
                                             break;
                                         }
+                                        System.out.println(newlyAdded.size());
                                     }
                                     
                                     
