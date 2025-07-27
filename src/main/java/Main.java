@@ -413,7 +413,7 @@ public class Main {
                         long curTime = System.currentTimeMillis();
                         boolean foundKey = true;
                         synchronized (streamLock) {
-                            if(params[2].equalsIgnoreCase("block")) {
+                            if(params[1].equalsIgnoreCase("block")) {
                                 long timeOut = Long.valueOf(params[2]);
                                 while (System.currentTimeMillis()-curTime <= timeOut) {
                                     if(streams.containsKey(params[3])) {
