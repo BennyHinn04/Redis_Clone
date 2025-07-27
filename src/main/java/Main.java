@@ -428,7 +428,10 @@ public class Main {
                                 int count = 0;
                                 while (System.currentTimeMillis()-curTime <= timeOut) {
                                     synchronized (lockNew) {
-                                        if (newlyAdded.size()>currentSize) {
+                                        int newSize = newlyAdded.size();
+                                        if(count%1000==0)
+                                            System.out.println(newSize);
+                                        if (newSize>currentSize) {
                                             foundKey = true;
                                             result = "*1\r\n*2\r\n$" + params[4].length() + "\r\n" + params[4] + "\r\n*1\r\n*2\r\n"
                                                     + "$" + newlyAdded.get(newlyAdded.size()-1).length() + "\r\n" + newlyAdded.get(newlyAdded.size()-1) + "\r\n";
@@ -443,7 +446,7 @@ public class Main {
                                         }
                                        
                                     }
-                                    
+                                    count++;
                                     
                                 }
                                 if(!foundKey) {
