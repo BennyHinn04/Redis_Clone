@@ -431,6 +431,7 @@ public class Main {
                                     count++;
 
                                 }
+                                System.out.println(System.currentTimeMillis()+" outside d");
                                 synchronized (lockNew) {
                                     int newSize = newlyAdded.size();
                                     if (count % 1000000 == 0) {
