@@ -418,7 +418,7 @@ public class Main {
                                 int count = 0;
                                 while (System.currentTimeMillis()-curTime <= timeOut) {
 
-                                    if(streams.containsKey(params[3])) {
+                                    if(streams.containsKey(params[4])) {
                                         foundKey = true;
                                         result = "*1\r\n*2\r\n$"+params[3].length()+"\r\n"+params[3]+"\r\n*1\r\n*2\r\n"+
                                         "$"+params[4].length()+"\r\n"+params[4]+"\r\n";
