@@ -429,7 +429,7 @@ public class Main {
                                 while (System.currentTimeMillis()-curTime <= timeOut) {
                                     synchronized (lockNew) {
                                         int newSize = newlyAdded.size();
-                                        if(count%1000==0)
+                                        if(count%10000==0)
                                             System.out.println(newSize);
                                         if (newSize>currentSize) {
                                             foundKey = true;
