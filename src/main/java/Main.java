@@ -26,10 +26,13 @@ public class Main {
     static HashMap<String,ArrayList<String>> listMap = new HashMap<>();
     static Object lock1 = new Object();
     static Object lock2 = new Object();
+    static Object streamLock = new Object();
     static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
     static List<Socket> clientPriority = new ArrayList<>();
     static long streamTime = 0;
     static int seqNum = 0;
+    static HashMap<String,TreeMap<String,ArrayList<String[]>>> streams = new HashMap<>();
+    static HashMap<Long,Integer> idWithSeq = new HashMap<>();
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
         
@@ -115,8 +118,7 @@ public class Main {
 
         HashMap<String,String[]> rdbMap = new HashMap<>();
         boolean encounteredMulti = false;
-        HashMap<String,TreeMap<String,ArrayList<String[]>>> streams = new HashMap<>();
-        HashMap<Long,Integer> idWithSeq = new HashMap<>();
+        
         try {
 
             BufferedWriter clientOutput = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream()));
@@ -327,92 +329,129 @@ public class Main {
                     } else if (params[0].equalsIgnoreCase("xadd")) {
                         String strId = params[2].substring(0,params[2].length()-1);
                         long curTime = System.currentTimeMillis();
-                        if (params[2].equals("*")) {
-                            String strCurTime = String.valueOf(curTime);
-                            clientOutput.write("$"+(strCurTime.length()+2)+"\r\n"+strCurTime+"-0\r\n");
-                            clientOutput.flush();
-                        }
-                        else if (params[2].split("-")[1].equals("*")) {
-                            int seqNum = -1;
-                            
-                            long idMillis = Long.valueOf(params[2].split("-")[0]);
-                            if(!idWithSeq.containsKey(idMillis)) {
-                                seqNum = 0;
-                                if(idMillis==0)
+                        synchronized (streamLock) {
+                            if (params[2].equals("*")) {
+                                String strCurTime = String.valueOf(curTime);
+                                clientOutput.write("$" + (strCurTime.length() + 2) + "\r\n" + strCurTime + "-0\r\n");
+                                clientOutput.flush();
+                            } else if (params[2].split("-")[1].equals("*")) {
+                                int seqNum = -1;
+
+                                long idMillis = Long.valueOf(params[2].split("-")[0]);
+                                if (!idWithSeq.containsKey(idMillis)) {
+                                    seqNum = 0;
+                                    if (idMillis == 0) {
+                                        seqNum++;
+                                    }
+                                    idWithSeq.put(idMillis, seqNum);
+                                } else {
+                                    seqNum = idWithSeq.get(idMillis);
                                     seqNum++;
-                                idWithSeq.put(idMillis,seqNum);
-                            }
-                            else {
-                                seqNum = idWithSeq.get(idMillis);
-                                seqNum++;
-                                idWithSeq.put(idMillis,seqNum);
-                                
-                            }
-                            clientOutput.write("$"+(strId.length()+String.valueOf(seqNum).length())+"\r\n"
-                                    + strId + seqNum + "\r\n");
-                            clientOutput.flush();
-                        }
-                        else {
-                            long idMillis = Long.valueOf(params[2].split("-")[0]);
-                            int idSeqNum = Integer.valueOf(params[2].split("-")[1]);
-                            if (idMillis == 0 && idSeqNum == 0) {
-                                clientOutput.write("-ERR The ID specified in XADD must be greater than 0-0\r\n");
-                            } else if (idMillis < streamTime || (idMillis == streamTime && seqNum >= idSeqNum)) {
-                                clientOutput.write("-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n");
+                                    idWithSeq.put(idMillis, seqNum);
+
+                                }
+                                clientOutput.write("$" + (strId.length() + String.valueOf(seqNum).length()) + "\r\n"
+                                        + strId + seqNum + "\r\n");
+                                clientOutput.flush();
                             } else {
-                                streamTime = idMillis;
-                                seqNum = idSeqNum;
-                                TreeMap<String, ArrayList<String[]>> entries = streams.getOrDefault(params[1], new TreeMap<>());
-                                ArrayList<String[]> fields = entries.getOrDefault(params[2], new ArrayList<>());
-                                fields.add(new String[]{params[3],params[4]});
-                                entries.put(params[2], fields);
-                                streams.put(params[1], entries);
-                                System.out.println();
-                                clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
+                                long idMillis = Long.valueOf(params[2].split("-")[0]);
+                                int idSeqNum = Integer.valueOf(params[2].split("-")[1]);
+                                if (idMillis == 0 && idSeqNum == 0) {
+                                    clientOutput.write("-ERR The ID specified in XADD must be greater than 0-0\r\n");
+                                } else if (idMillis < streamTime || (idMillis == streamTime && seqNum >= idSeqNum)) {
+                                    clientOutput.write("-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n");
+                                } else {
+                                    streamTime = idMillis;
+                                    seqNum = idSeqNum;
+                                    TreeMap<String, ArrayList<String[]>> entries = streams.getOrDefault(params[1], new TreeMap<>());
+                                    ArrayList<String[]> fields = entries.getOrDefault(params[2], new ArrayList<>());
+                                    fields.add(new String[]{params[3], params[4]});
+                                    entries.put(params[2], fields);
+                                    streams.put(params[1], entries);
+                                    System.out.println();
+                                    clientOutput.write("$" + params[2].length() + "\r\n" + params[2] + "\r\n");
+                                }
+                                clientOutput.flush();
                             }
-                            clientOutput.flush();
                         }
                         
                     } else if (params[0].equalsIgnoreCase("xrange")) {
-                        TreeMap<String,ArrayList<String[]>> treeMap = streams.get(params[1]);
-                        String start = params[2];
-                        String end = params[3];
-                        System.out.println(treeMap.size());
-                        if(start.equals("-")) {
-                            start = treeMap.firstKey();
+                        
+                        synchronized (streamLock) {
+                            
+                           
+                                TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[1]);
+                                String start = params[2];
+                                String end = params[3];
+                                System.out.println(treeMap.size());
+                                if (start.equals("-")) {
+                                    start = treeMap.firstKey();
+                                }
+                                if (end.equals("+")) {
+                                    end = treeMap.lastKey();
+                                }
+                                SortedMap<String, ArrayList<String[]>> sortedMap = treeMap.subMap(start, true, end, true);
+                                String result = "*" + sortedMap.size() + "\r\n";
+                                for (String key : sortedMap.keySet()) {
+                                    result += "*2\r\n" + "$" + key.length() + "\r\n" + key + "\r\n";
+                                    ArrayList<String[]> keyPairs = sortedMap.get(key);
+                                    System.out.println("keyPairs " + keyPairs.size());
+                                    result += "*" + keyPairs.size() * 2 + "\r\n";
+                                    for (String[] pairs : keyPairs) {
+                                        result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
+                                    }
+                                }
+                            
+                            
                         }
-                        if(end.equals("+")) {
-                            end = treeMap.lastKey();
-                        }
-                        SortedMap<String,ArrayList<String[]>> sortedMap = treeMap.subMap(start,true, end,true);
-                        String result = "*"+sortedMap.size()+"\r\n";
-                        for(String key: sortedMap.keySet()) {
-                            result += "*2\r\n"+"$"+key.length()+"\r\n"+key+"\r\n";
-                            ArrayList<String[]> keyPairs = sortedMap.get(key);
-                            System.out.println("keyPairs "+keyPairs.size());
-                            result+="*"+keyPairs.size()*2+"\r\n";
-                            for(String[] pairs:keyPairs) {
-                                result += "$"+pairs[0].length()+"\r\n"+pairs[0]+"\r\n$"+pairs[1].length()+"\r\n"+pairs[1]+"\r\n" ;
-                            }
-                        }
+                        
                         clientOutput.write(result);
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("xread")) {
                         int streamCount = (params.length-2)/2;
                         String result = "*"+streamCount+"\r\n";
-                        for(int i = 0;i<streamCount;i++) {
-                            TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[2 + i]);
-                            String end = treeMap.lastKey();
-                            SortedMap<String, ArrayList<String[]>> sortedMap = treeMap.subMap(params[2 + i + streamCount], false, end, true);
-                            result += "*2\r\n$" + params[2 + i].length() + "\r\n" + params[2 + i] + "\r\n" + "*1\r\n";
-                            int arrSize = sortedMap.size() * 2;
-                            result += "*" + arrSize + "\r\n";
-                            for (String key : sortedMap.keySet()) {
-                                result += "$" + key.length() + "\r\n" + key + "\r\n";
-                                ArrayList<String[]> keyPairs = sortedMap.get(key);
-                                result += "*" + (keyPairs.size() * 2) + "\r\n";
-                                for (String[] pairs : keyPairs) {
-                                    result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
+                        long curTime = System.currentTimeMillis();
+                        boolean foundKey = true;
+                        synchronized (streamLock) {
+                            if(params[2].equalsIgnoreCase("block")) {
+                                long timeOut = Long.valueOf(params[2]);
+                                while (System.currentTimeMillis()-curTime <= timeOut) {
+                                    if(streams.containsKey(params[3])) {
+                                        foundKey = true;
+                                        result = "*1\r\n*2\r\n$"+params[3].length()+"\r\n"+params[3]+"\r\n*1\r\n*2\r\n"+
+                                        "$"+params[4].length()+"\r\n"+params[4]+"\r\n";
+                                        TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[3]);
+                                        ArrayList<String[]> keyPairs = treeMap.get(params[4]);
+                                        result += "*" + (keyPairs.size() * 2) + "\r\n";
+                                        for (String[] pairs : keyPairs) {
+                                            result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
+                                        }
+                                        clientOutput.write(result);
+                                        break;
+                                    }
+                                }
+                                if(!foundKey) {
+                                    clientOutput.write("$-1\r\n");
+                                }
+
+                                clientOutput.flush();
+                            }
+                            else {
+                                for (int i = 0; i < streamCount; i++) {
+                                    TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[2 + i]);
+                                    String end = treeMap.lastKey();
+                                    SortedMap<String, ArrayList<String[]>> sortedMap = treeMap.subMap(params[2 + i + streamCount], false, end, true);
+                                    result += "*2\r\n$" + params[2 + i].length() + "\r\n" + params[2 + i] + "\r\n" + "*1\r\n";
+                                    int arrSize = sortedMap.size() * 2;
+                                    result += "*" + arrSize + "\r\n";
+                                    for (String key : sortedMap.keySet()) {
+                                        result += "$" + key.length() + "\r\n" + key + "\r\n";
+                                        ArrayList<String[]> keyPairs = sortedMap.get(key);
+                                        result += "*" + (keyPairs.size() * 2) + "\r\n";
+                                        for (String[] pairs : keyPairs) {
+                                            result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
+                                        }
+                                    }
                                 }
                             }
                         }
