@@ -422,8 +422,8 @@ public class Main {
                                         foundKey = true;
                                         result = "*1\r\n*2\r\n$"+params[3].length()+"\r\n"+params[3]+"\r\n*1\r\n*2\r\n"+
                                         "$"+params[4].length()+"\r\n"+params[4]+"\r\n";
-                                        TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[3]);
-                                        ArrayList<String[]> keyPairs = treeMap.get(params[4]);
+                                        TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[4]);
+                                        ArrayList<String[]> keyPairs = treeMap.get(params[5]);
                                         result += "*" + (keyPairs.size() * 2) + "\r\n";
                                         for (String[] pairs : keyPairs) {
                                             result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
