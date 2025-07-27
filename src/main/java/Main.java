@@ -415,7 +415,9 @@ public class Main {
                         synchronized (streamLock) {
                             if(params[1].equalsIgnoreCase("block")) {
                                 long timeOut = Long.valueOf(params[2]);
+                                int count = 0;
                                 while (System.currentTimeMillis()-curTime <= timeOut) {
+
                                     if(streams.containsKey(params[3])) {
                                         foundKey = true;
                                         result = "*1\r\n*2\r\n$"+params[3].length()+"\r\n"+params[3]+"\r\n*1\r\n*2\r\n"+
@@ -429,6 +431,10 @@ public class Main {
                                         clientOutput.write(result);
                                         break;
                                     }
+                                    if(count<20) {
+                                        System.out.println(streams.containsKey(params[3]));
+                                    }
+                                    count++;
                                 }
                                 if(!foundKey) {
                                     clientOutput.write("$-1\r\n");
