@@ -331,6 +331,7 @@ public class Main {
                     } else if (params[0].equalsIgnoreCase("xadd")) {
                         String strId = params[2].substring(0,params[2].length()-1);
                         long curTime = System.currentTimeMillis();
+                        System.out.println(curTime+" start in xadd");
                         synchronized (streamLock) {
                             if (params[2].equals("*")) {
                                 String strCurTime = String.valueOf(curTime);
@@ -382,6 +383,7 @@ public class Main {
                         }
                     } else if (params[0].equalsIgnoreCase("xrange")) {
                         String result = "";
+                        System.out.println(System.currentTimeMillis()+" start in xread");
                         synchronized (streamLock) {
                             
                            
