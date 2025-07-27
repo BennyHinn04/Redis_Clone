@@ -425,11 +425,11 @@ public class Main {
                         synchronized (streamLock) {
                             if(params[1].equalsIgnoreCase("block")) {
                                 long timeOut = Long.valueOf(params[2]);
-                                int count = 0;
+                                long count = 0;
                                 while (System.currentTimeMillis()-curTime <= timeOut) {
                                     synchronized (lockNew) {
                                         int newSize = newlyAdded.size();
-                                        if(count%10000==0)
+                                        if(count%1000000==0)
                                             System.out.println(newSize);
                                         if (newSize>currentSize) {
                                             foundKey = true;
