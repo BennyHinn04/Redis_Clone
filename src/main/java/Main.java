@@ -27,12 +27,14 @@ public class Main {
     static Object lock1 = new Object();
     static Object lock2 = new Object();
     static Object streamLock = new Object();
+    static Object lockNew = new Object();
     static List<Integer> list = Collections.synchronizedList(new ArrayList<>());
     static List<Socket> clientPriority = new ArrayList<>();
     static long streamTime = 0;
     static int seqNum = 0;
     static HashMap<String,TreeMap<String,ArrayList<String[]>>> streams = new HashMap<>();
     static HashMap<Long,Integer> idWithSeq = new HashMap<>();
+    static List<String> newlyAdded =  Collections.synchronizedList(new ArrayList<>());
     public static void main(String[] args) {
         System.out.println("Logs from your program will appear here!");
         
@@ -374,7 +376,9 @@ public class Main {
                                 clientOutput.flush();
                             }
                         }
-                        
+                        synchronized (lockNew) {
+                            newlyAdded.add(params[2]);
+                        }
                     } else if (params[0].equalsIgnoreCase("xrange")) {
                         String result = "";
                         synchronized (streamLock) {
@@ -417,20 +421,22 @@ public class Main {
                                 long timeOut = Long.valueOf(params[2]);
                                 int count = 0;
                                 while (System.currentTimeMillis()-curTime <= timeOut) {
-
-                                    if(streams.containsKey(params[4])) {
-                                        foundKey = true;
-                                        result = "*1\r\n*2\r\n$"+params[4].length()+"\r\n"+params[4]+"\r\n*1\r\n*2\r\n"+
-                                        "$"+params[5].length()+"\r\n"+params[5]+"\r\n";
-                                        TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[4]);
-                                        ArrayList<String[]> keyPairs = treeMap.get(params[5]);
-                                        result += "*" + (keyPairs.size() * 2) + "\r\n";
-                                        for (String[] pairs : keyPairs) {
-                                            result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
+                                    synchronized (lockNew) {
+                                        if (!newlyAdded.isEmpty()) {
+                                            foundKey = true;
+                                            result = "*1\r\n*2\r\n$" + params[4].length() + "\r\n" + params[4] + "\r\n*1\r\n*2\r\n"
+                                                    + "$" + newlyAdded.get(0).length() + "\r\n" + newlyAdded.get(0) + "\r\n";
+                                            TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[4]);
+                                            ArrayList<String[]> keyPairs = treeMap.get(newlyAdded.get(0));
+                                            result += "*" + (keyPairs.size() * 2) + "\r\n";
+                                            for (String[] pairs : keyPairs) {
+                                                result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
+                                            }
+                                            clientOutput.write(result);
+                                            break;
                                         }
-                                        clientOutput.write(result);
-                                        break;
                                     }
+                                    
                                     
                                 }
                                 if(!foundKey) {
