@@ -432,7 +432,7 @@ public class Main {
                                         break;
                                     }
                                     if(curTime+490<System.currentTimeMillis()&&System.currentTimeMillis()<curTime+550) {
-                                        System.out.println(streams.containsKey(params[3]));
+                                        System.out.println(streams.containsKey(params[3]) +" "+ System.currentTimeMillis());
                                     }
                                     count++;
                                 }
