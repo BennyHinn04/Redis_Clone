@@ -376,7 +376,7 @@ public class Main {
                         }
                         
                     } else if (params[0].equalsIgnoreCase("xrange")) {
-                        
+                        String result = "";
                         synchronized (streamLock) {
                             
                            
@@ -391,7 +391,7 @@ public class Main {
                                     end = treeMap.lastKey();
                                 }
                                 SortedMap<String, ArrayList<String[]>> sortedMap = treeMap.subMap(start, true, end, true);
-                                String result = "*" + sortedMap.size() + "\r\n";
+                                result = "*" + sortedMap.size() + "\r\n";
                                 for (String key : sortedMap.keySet()) {
                                     result += "*2\r\n" + "$" + key.length() + "\r\n" + key + "\r\n";
                                     ArrayList<String[]> keyPairs = sortedMap.get(key);
