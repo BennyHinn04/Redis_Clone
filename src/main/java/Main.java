@@ -418,7 +418,7 @@ public class Main {
                         int streamCount = (params.length-2)/2;
                         String result = "*"+streamCount+"\r\n";
                         long curTime = System.currentTimeMillis();
-                        boolean foundKey = true;
+                        boolean foundKey = false;
                         int currentSize = 0;
                         System.out.println(System.currentTimeMillis()+" start in xread");
                         synchronized (lockNew) {
