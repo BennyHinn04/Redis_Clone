@@ -418,14 +418,16 @@ public class Main {
                         int streamCount = (params.length - 2) / 2;
                         String result = "*" + streamCount + "\r\n";
                         long curTime = System.currentTimeMillis();
-                        boolean foundKey = false;
                         int currentSize = 0;
+                        synchronized (lockNew) {
+                            currentSize = newlyAdded.size();
+                        }
+                        boolean foundKey = false;
+                        
                         System.out.println(System.currentTimeMillis() + " start in xread");
                         if (params[1].equalsIgnoreCase("block")) {
 
-                            synchronized (lockNew) {
-                                currentSize = newlyAdded.size();
-                            }
+                            
                             System.out.println(currentSize);
                             long timeOut = Long.valueOf(params[2]);
                             if(timeOut>0)
