@@ -428,8 +428,21 @@ public class Main {
                             }
                             System.out.println(currentSize);
                             long timeOut = Long.valueOf(params[2]);
+                            if(timeOut>0)
                             while (System.currentTimeMillis() - curTime <= timeOut) {
 
+
+                            }
+                            else {
+                                while(true) {
+                                    int newSize = 0;
+                                    synchronized (lockNew) {
+                                        newSize = newlyAdded.size();
+                                    }
+                                    if(newSize>currentSize) {
+                                        break;
+                                    }
+                                }
                             }
                             synchronized (streamLock) {
 
