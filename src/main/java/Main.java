@@ -434,6 +434,7 @@ public class Main {
                                 System.out.println(System.currentTimeMillis()+" outside d");
                                 synchronized (lockNew) {
                                     int newSize = newlyAdded.size();
+                                    System.out.println(newSize);
                                     if (newSize > currentSize) {
                                         foundKey = true;
                                         result = "*1\r\n*2\r\n$" + params[4].length() + "\r\n" + params[4] + "\r\n*1\r\n*2\r\n"
