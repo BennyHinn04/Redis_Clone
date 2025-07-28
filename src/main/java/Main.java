@@ -436,6 +436,7 @@ public class Main {
                                     int newSize = newlyAdded.size();
                                     System.out.println(newSize);
                                     if (newSize > currentSize) {
+                                        System.out.println("inside the test");
                                         foundKey = true;
                                         result = "*1\r\n*2\r\n$" + params[4].length() + "\r\n" + params[4] + "\r\n*1\r\n*2\r\n"
                                                 + "$" + newlyAdded.get(newlyAdded.size() - 1).length() + "\r\n" + newlyAdded.get(newlyAdded.size() - 1) + "\r\n";
@@ -446,7 +447,6 @@ public class Main {
                                             result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
                                         }
                                         clientOutput.write(result);
-                                        break;
                                     }
 
                                 }
