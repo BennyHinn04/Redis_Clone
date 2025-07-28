@@ -415,26 +415,28 @@ public class Main {
                         clientOutput.write(result);
                         clientOutput.flush();
                     } else if (params[0].equalsIgnoreCase("xread")) {
-                        int streamCount = (params.length-2)/2;
-                        String result = "*"+streamCount+"\r\n";
+                        int streamCount = (params.length - 2) / 2;
+                        String result = "*" + streamCount + "\r\n";
                         long curTime = System.currentTimeMillis();
                         boolean foundKey = false;
                         int currentSize = 0;
-                        System.out.println(System.currentTimeMillis()+" start in xread");
-                        synchronized (lockNew) {
-                            currentSize = newlyAdded.size();
-                        }
-                        System.out.println(currentSize);
-                        long timeOut = Long.valueOf(params[2]);
-                        while (System.currentTimeMillis() - curTime <= timeOut) {
+                        System.out.println(System.currentTimeMillis() + " start in xread");
+                        if (params[1].equalsIgnoreCase("block")) {
 
-                        }
-                        synchronized (streamLock) {
-                            if(params[1].equalsIgnoreCase("block")) {
-                                System.out.println(System.currentTimeMillis()+" outside d");
+                            synchronized (lockNew) {
+                                currentSize = newlyAdded.size();
+                            }
+                            System.out.println(currentSize);
+                            long timeOut = Long.valueOf(params[2]);
+                            while (System.currentTimeMillis() - curTime <= timeOut) {
+
+                            }
+                            synchronized (streamLock) {
+
+                                System.out.println(System.currentTimeMillis() + " outside d");
                                 synchronized (lockNew) {
                                     int newSize = newlyAdded.size();
-                                    System.out.println(newSize+" "+currentSize);
+                                    System.out.println(newSize + " " + currentSize);
                                     if (newSize > currentSize) {
                                         System.out.println("inside the test");
                                         foundKey = true;
@@ -455,32 +457,29 @@ public class Main {
                                 }
 
                                 clientOutput.flush();
+
                             }
-                            else {
-                                for (int i = 0; i < streamCount; i++) {
-                                    TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[2 + i]);
-                                    String end = treeMap.lastKey();
-                                    SortedMap<String, ArrayList<String[]>> sortedMap = treeMap.subMap(params[2 + i + streamCount], false, end, true);
-                                    result += "*2\r\n$" + params[2 + i].length() + "\r\n" + params[2 + i] + "\r\n" + "*1\r\n";
-                                    int arrSize = sortedMap.size() * 2;
-                                    result += "*" + arrSize + "\r\n";
-                                    for (String key : sortedMap.keySet()) {
-                                        result += "$" + key.length() + "\r\n" + key + "\r\n";
-                                        ArrayList<String[]> keyPairs = sortedMap.get(key);
-                                        result += "*" + (keyPairs.size() * 2) + "\r\n";
-                                        for (String[] pairs : keyPairs) {
-                                            result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
-                                        }
+                        } else {
+                            for (int i = 0; i < streamCount; i++) {
+                                TreeMap<String, ArrayList<String[]>> treeMap = streams.get(params[2 + i]);
+                                String end = treeMap.lastKey();
+                                SortedMap<String, ArrayList<String[]>> sortedMap = treeMap.subMap(params[2 + i + streamCount], false, end, true);
+                                result += "*2\r\n$" + params[2 + i].length() + "\r\n" + params[2 + i] + "\r\n" + "*1\r\n";
+                                int arrSize = sortedMap.size() * 2;
+                                result += "*" + arrSize + "\r\n";
+                                for (String key : sortedMap.keySet()) {
+                                    result += "$" + key.length() + "\r\n" + key + "\r\n";
+                                    ArrayList<String[]> keyPairs = sortedMap.get(key);
+                                    result += "*" + (keyPairs.size() * 2) + "\r\n";
+                                    for (String[] pairs : keyPairs) {
+                                        result += "$" + pairs[0].length() + "\r\n" + pairs[0] + "\r\n$" + pairs[1].length() + "\r\n" + pairs[1] + "\r\n";
                                     }
                                 }
-                                clientOutput.write(result);
-                                clientOutput.flush();
                             }
-                            
-                            
+                            clientOutput.write(result);
+                            clientOutput.flush();
                         }
-                        
-                        
+
                     }
                     else {
                         executeCommand(clientSocket, clientOutput, map, params, rdbMap, replicaOutputStreams, args, serverRole, true);
