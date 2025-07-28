@@ -434,7 +434,7 @@ public class Main {
                                 System.out.println(System.currentTimeMillis()+" outside d");
                                 synchronized (lockNew) {
                                     int newSize = newlyAdded.size();
-                                    System.out.println(newSize);
+                                    System.out.println(newSize+" "+currentSize);
                                     if (newSize > currentSize) {
                                         System.out.println("inside the test");
                                         foundKey = true;
